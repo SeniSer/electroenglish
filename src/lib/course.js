@@ -1,0 +1,32 @@
+import content from '../data/content.json'
+
+export const modules = content.modules
+export const getModule = (n) => modules.find((m) => m.n === Number(n))
+
+// "Book 2, Unit 4 Diagrams; Book 2, Unit 8 ..." -> ['Book 2, Unit 4 Diagrams', ...]
+export const unitsOf = (m) => m.units.split(';').map((s) => s.trim()).filter(Boolean)
+
+export const PASS_MARK = 70
+
+// The two weeks of the 16-week plan that belong to a module.
+export const weeksOf = (n) => `${n * 2 - 1}–${n * 2}`
+
+export const moduleStatus = (data, n) => {
+  const test = data.tests[n]
+  if (test && test.best >= PASS_MARK) return 'done'
+  const unitsDone = unitsOf(getModule(n)).filter((_, i) => data.units[`${n}-${i}`]).length
+  if (unitsDone > 0 || test) return 'now'
+  return 'todo'
+}
+
+export const shuffle = (list) => {
+  const a = list.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+// Strip "(US: grounding)"-style notes so the answer options stay short.
+export const plain = (s) => s.replace(/\s*\(.*?\)/g, '').replace('†', '').trim()
