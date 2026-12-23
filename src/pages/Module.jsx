@@ -8,9 +8,12 @@ import { getModule, PASS_MARK, unitsOf, weeksOf } from '../lib/course.js'
 import { grammarPractice } from '../data/practice.js'
 import content from '../data/content.json'
 import { NotFound } from './NotFound.jsx'
+import { YouTube } from '../components/YouTube.jsx'
+import { videos } from '../data/videos.js'
 
 const TABS = [
   ['overview', 'Goals and words'],
+  ['video', 'Video lesson'],
   ['coursebook', 'Coursebook units'],
   ['listening', 'Listening'],
   ['grammar', 'Grammar'],
@@ -56,7 +59,7 @@ const Overview = ({ m }) => {
             <tbody>{m.vocab.map((v) => <tr key={v.en}><td style={{ fontWeight: 600 }}>{v.en}</td><td>{v.kz}</td><td>{v.ru}</td></tr>)}</tbody>
           </table>
         </div>
-        <p className="small muted">† The Kazakh term varies between sources. Check it with your teacher or a terminological dictionary.</p>
+        <p className="small muted">† The Kazakh term varies between sources. Check it in a terminological dictionary.</p>
       </section>
     </div>
   )
@@ -86,11 +89,19 @@ const Coursebook = ({ m }) => {
   )
 }
 
+const Video = ({ m }) => (
+  <div className="stack" style={{ '--gap': '20px', maxWidth: 860 }}>
+    <h2>Video lesson: {m.title}</h2>
+    <YouTube id={videos[m.n].id} title={`Video lesson for Module ${m.n}: ${m.title}`} />
+    <p>Watch the whole video once without stopping. Then watch it again with English subtitles and write down five new words. Then practise the module words with the <Link to={`/modules/${m.n}/words`}>flashcards</Link>.</p>
+  </div>
+)
+
 const Listening = ({ m }) => (
   <div className="stack" style={{ '--gap': '20px', maxWidth: 820 }}>
     <h2>{m.listening.title}</h2>
-    <div style={{ aspectRatio: '16 / 9', background: 'var(--ink)', border: '3px solid var(--ink)', display: 'grid', placeItems: 'center', color: '#C9C6EA', textAlign: 'center', padding: 24 }}>
-      <p>The recording for this module will be added here.<br />Put the file in <code>public/media/module-{m.n}.mp4</code> (or .mp3).</p>
+    <div className="figure-slot">
+      <p style={{ margin: '0 auto' }}>The audio recording of this text will be added here. Until then, read the transcript aloud.</p>
     </div>
     <p>Listen once for the main idea. Listen again and note the key words. Then open the transcript and listen a third time while you read.</p>
     <details className="fold">
@@ -199,7 +210,7 @@ const Reflect = ({ m }) => {
   )
 }
 
-const PANES = { overview: Overview, coursebook: Coursebook, listening: Listening, grammar: Grammar, tasks: Tasks, speaking: Speaking, reflect: Reflect }
+const PANES = { overview: Overview, video: Video, coursebook: Coursebook, listening: Listening, grammar: Grammar, tasks: Tasks, speaking: Speaking, reflect: Reflect }
 
 export const Module = () => {
   const { n } = useParams()
@@ -236,7 +247,7 @@ export const Module = () => {
       </section>
       <div className="wrap section" id="pane" role="tabpanel"><Pane m={m} /></div>
       <div className="wrap" style={{ paddingBottom: 56 }}>
-        <div className="row between" style={{ borderTop: '3px solid var(--ink)', paddingTop: 20 }}>
+        <div className="row between" style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
           {m.n > 1 ? <Link to={`/modules/${m.n - 1}`}>Module {m.n - 1}</Link> : <span />}
           {m.n < 8 ? <Link to={`/modules/${m.n + 1}`}>Module {m.n + 1}</Link> : <span />}
         </div>

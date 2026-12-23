@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Rail } from '../components/Rail.jsx'
 import { Rating, canDoStatements } from './Start.jsx'
@@ -10,8 +9,6 @@ const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1)
 
 export const Progress = () => {
   const { data, update, user } = useStore()
-  const [msg, setMsg] = useState('')
-  const fileRef = useRef(null)
   const current = modules.find((m) => moduleStatus(data, m.n) !== 'done') || modules[7]
   const unitsDone = unitsOf(current).filter((_, i) => data.units[`${current.n}-${i}`]).length
   const passed = modules.filter((m) => moduleStatus(data, m.n) === 'done').length
@@ -22,49 +19,20 @@ export const Progress = () => {
   const hours = totals.c + totals.g + totals.w
   const setLog = (n, k, v) => update('log', n, { ...(data.log[n] || {}), [k]: v })
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify({ app: 'ElectroEnglish B1', user: user ? { name: user.name, email: user.email, group: user.group } : null, exported: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `electroenglish-progress-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
-  const restore = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    try {
-      const parsed = JSON.parse(await file.text())
-      if (parsed.app !== 'ElectroEnglish B1' || !parsed.data) throw new Error()
-      Object.entries(parsed.data).forEach(([section, value]) => Object.entries(value || {}).forEach(([k, v]) => update(section, k, v)))
-      setMsg('Progress loaded from the file.')
-    } catch {
-      setMsg('This file is not an ElectroEnglish progress file. Choose the .json file you downloaded from this page.')
-    }
-    e.target.value = ''
-  }
-
   return (
     <div className="wrap section">
       <div className="row between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
         <div className="stack" style={{ '--gap': '8px' }}>
           <h1>My progress</h1>
-          <p className="lead">{user ? `${user.name}${user.group ? `, ${user.group}` : ''}. ` : ''}{passed} of 8 modules passed, {fmt(hours)} hours in the log.</p>
-        </div>
-        <div className="row no-print">
-          <button type="button" className="btn line small" onClick={() => window.print()}>Print for my teacher</button>
-          <button type="button" className="btn line small" onClick={download}>Download my progress</button>
-          <button type="button" className="btn line small" onClick={() => fileRef.current?.click()}>Load from a file</button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
+          <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules passed, {fmt(hours)} hours in the log.</p>
         </div>
       </div>
-      {msg && <p role="status" className={msg.startsWith('Progress') ? 'success' : 'error'} style={{ marginBottom: 24 }}>{msg}</p>}
-      {!user && <p className="panel no-print" style={{ marginBottom: 32 }}>You are not logged in. Your work is saved in this browser as a guest. <Link to="/register">Create an account</Link> to keep it under your name.</p>}
+      {!user && <p className="panel no-print" style={{ marginBottom: 32 }}>You are not logged in, so your work is saved only in this browser. <Link to="/register">Create an account</Link> to keep it and open it from any computer.</p>}
 
       <div className="split">
         <div className="main stack" style={{ '--gap': '48px' }}>
-          <section className="band ink no-print" style={{ padding: '26px 28px', border: '3px solid var(--ink)' }}>
-            <p className="small" style={{ color: '#C9C6EA', marginBottom: 6 }}>Continue with Module {current.n}, weeks {weeksOf(current.n)}</p>
+          <section className="band ink no-print" style={{ padding: '26px 28px', borderRadius: 'var(--radius)' }}>
+            <p className="small" style={{ color: '#C9CEF0', marginBottom: 6 }}>Continue with Module {current.n}, weeks {weeksOf(current.n)}</p>
             <div className="row between">
               <h2 style={{ fontSize: 24 }}>{current.title}</h2>
               <Link className="btn on-dark" to={`/modules/${current.n}`}>Continue</Link>
@@ -100,7 +68,7 @@ export const Progress = () => {
 
           <section className="stack" style={{ '--gap': '12px' }}>
             <h2>Progress log</h2>
-            <p className="muted">Write the hours you really spent. It helps you plan the next modules and shows your teacher your independent work.</p>
+            <p className="muted">Write the hours you really spent. It helps you plan the next modules.</p>
             <div className="table-box">
               <table>
                 <thead><tr><th scope="col">Module</th><th scope="col" className="num">Coursebook</th><th scope="col" className="num">Guide</th><th scope="col" className="num">Website</th><th scope="col">Test</th></tr></thead>

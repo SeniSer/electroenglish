@@ -1,17 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
-// Everything is kept in this browser's localStorage. There is no server:
-// accounts and progress stay on the computer where the site is opened.
-const USERS_KEY = 'ee.users'
-const SESSION_KEY = 'ee.session'
-const GUEST = 'guest'
+// Accounts and progress live in the server's database (see /server).
+// Before signing up, a visitor's work is kept in this browser and moves into
+// the account when they register.
+const GUEST_KEY = 'ee.data.guest'
+const SAVE_DELAY = 600
 
 const emptyData = () => ({
   units: {},        // "6-0": true  (coursebook unit of a module marked done)
   tests: {},        // "6": { best, last, attempts, date }
   cando: {},        // "6": { 0: { start: 2, end: 3 } }
   finalCando: {},   // 0: { start, end }
-  log: {},          // "6": { c: '4.5', g: '5', w: '4', products: '' }
+  log: {},          // "6": { c: '4.5', g: '5', w: '4' }
   words: {},        // "busbar": { box: 1, due: 1700000000000 }
   reflections: {},  // "6": { 0: 'text' }
   drafts: {},       // "6": 'text'
@@ -20,79 +20,99 @@ const emptyData = () => ({
   prefs: { lang: 'ru' }, // translation language in tests and flashcards: 'ru' | 'kz'
 })
 
-const readJson = (key, fallback) => {
+const withDefaults = (data) => ({ ...emptyData(), ...(data || {}) })
+
+const readGuest = () => {
   try {
-    const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : fallback
+    return withDefaults(JSON.parse(localStorage.getItem(GUEST_KEY) || '{}'))
   } catch {
-    return fallback
+    return emptyData()
   }
 }
 
-const dataKey = (id) => `ee.data.${id}`
-
-const hashPassword = async (email, password) => {
-  const bytes = new TextEncoder().encode(`${email.toLowerCase()}::${password}`)
-  if (globalThis.crypto?.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', bytes)
-    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+const call = async (path, { method = 'GET', body } = {}) => {
+  let res
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new Error('The site cannot reach its server. Check that the server window is still open.')
   }
-  return btoa(String.fromCharCode(...bytes))
+  if (res.status === 204) return null
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || 'Something went wrong on the server. Try again.')
+  return json
 }
 
 const StoreContext = createContext(null)
 
 export const StoreProvider = ({ children }) => {
-  const [users, setUsers] = useState(() => readJson(USERS_KEY, {}))
-  const [session, setSession] = useState(() => readJson(SESSION_KEY, null))
-  const owner = session && users[session] ? session : GUEST
-  const load = (id) => ({ ...emptyData(), ...readJson(dataKey(id), {}) })
-  const [state, setState] = useState(() => ({ owner, data: load(owner) }))
-  if (state.owner !== owner) setState({ owner, data: load(owner) })
-  const data = state.owner === owner ? state.data : load(owner)
+  const [user, setUser] = useState(null)
+  const [data, setData] = useState(emptyData)
+  const [ready, setReady] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const dirty = useRef(false)
+  const timer = useRef(null)
 
   useEffect(() => {
-    localStorage.setItem(dataKey(state.owner), JSON.stringify(state.data))
-  }, [state])
+    call('/me')
+      .then((res) => {
+        if (res.user) { setUser(res.user); setData(withDefaults(res.data)) } else setData(readGuest())
+      })
+      .catch(() => setData(readGuest()))
+      .finally(() => setReady(true))
+  }, [])
+
+  // Save after each change: to the database for a signed-in learner,
+  // to this browser for a guest.
+  useEffect(() => {
+    if (!ready || !dirty.current) return
+    if (!user) {
+      localStorage.setItem(GUEST_KEY, JSON.stringify(data))
+      return
+    }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      call('/progress', { method: 'PUT', body: { data } })
+        .then(() => setSaveError(''))
+        .catch((err) => setSaveError(err.message))
+    }, SAVE_DELAY)
+    return () => clearTimeout(timer.current)
+  }, [data, user, ready])
 
   const update = useCallback((section, key, value) => {
-    setState((s) => ({ ...s, data: { ...s.data, [section]: { ...s.data[section], [key]: value } } }))
+    dirty.current = true
+    setData((d) => ({ ...d, [section]: { ...d[section], [key]: value } }))
   }, [])
 
-  const register = useCallback(async ({ name, email, password, role, group }) => {
-    const id = email.trim().toLowerCase()
-    if (users[id]) throw new Error('An account with this email already exists. Log in instead.')
-    const user = { name: name.trim(), email: id, role, group: group.trim(), pass: await hashPassword(id, password), created: Date.now() }
-    const next = { ...users, [id]: user }
-    localStorage.setItem(USERS_KEY, JSON.stringify(next))
-    // Work done as a guest moves into the new account.
-    const guestData = readJson(dataKey(GUEST), {})
-    localStorage.setItem(dataKey(id), JSON.stringify({ ...emptyData(), ...guestData }))
-    localStorage.removeItem(dataKey(GUEST))
-    localStorage.setItem(SESSION_KEY, JSON.stringify(id))
-    setUsers(next)
-    setSession(id)
-  }, [users])
+  const register = useCallback(async (form) => {
+    const res = await call('/register', { method: 'POST', body: { ...form, data: readGuest() } })
+    localStorage.removeItem(GUEST_KEY)
+    dirty.current = false
+    setUser(res.user)
+    setData(withDefaults(res.data))
+  }, [])
 
   const login = useCallback(async ({ email, password }) => {
-    const id = email.trim().toLowerCase()
-    const user = users[id]
-    if (!user || user.pass !== (await hashPassword(id, password))) {
-      throw new Error('The email or password is wrong. Check both and try again.')
-    }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(id))
-    setSession(id)
-  }, [users])
-
-  const logout = useCallback(() => {
-    localStorage.removeItem(SESSION_KEY)
-    setSession(null)
+    const res = await call('/login', { method: 'POST', body: { email, password } })
+    dirty.current = false
+    setUser(res.user)
+    setData(withDefaults(res.data))
   }, [])
 
-  const value = useMemo(() => ({
-    user: owner === GUEST ? null : users[owner],
-    data, update, register, login, logout,
-  }), [owner, users, data, update, register, login, logout])
+  const logout = useCallback(async () => {
+    await call('/logout', { method: 'POST' }).catch(() => {})
+    dirty.current = false
+    setUser(null)
+    setData(readGuest())
+  }, [])
+
+  const value = useMemo(() => ({ user, data, ready, saveError, update, register, login, logout }),
+    [user, data, ready, saveError, update, register, login, logout])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

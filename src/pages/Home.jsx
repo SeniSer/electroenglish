@@ -16,7 +16,7 @@ export const Home = () => {
     <>
       <section className="band lilac">
         <div className="wrap section">
-          <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, letterSpacing: '-0.035em', maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>
+          <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>
           <div className="split">
             <div className="main stack" style={{ '--gap': '24px', flexBasis: 420 }}>
               <p className="lead">A free B1 course for students of electrical and power engineering and for engineers who use English at work. It goes with the coursebook “Career Paths: Electrical Engineering”, Books 2 and 3, and the self-study guide.</p>
@@ -53,8 +53,8 @@ export const Home = () => {
               ['During: study', 'Do the three coursebook units. After each one, check it off here. Then listen, practise grammar and record yourself.'],
               ['After: check', 'Take the module test and aim for 70 % or more. Rate yourself again and write your hours in the progress log.'],
             ].map(([t, d], i) => (
-              <li key={t} style={{ borderTop: '3px solid var(--ink)', paddingTop: 16 }}>
-                <p style={{ font: '700 40px/1 var(--display)', color: 'var(--violet)', marginBottom: 10 }}>{i + 1}</p>
+              <li key={t} style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                <p style={{ font: '600 40px/1 var(--display)', color: 'var(--violet)', marginBottom: 10 }}>{i + 1}</p>
                 <h3 style={{ marginBottom: 8 }}>{t}</h3>
                 <p>{d}</p>
               </li>
@@ -67,11 +67,11 @@ export const Home = () => {
         <div className="wrap section split">
           <div className="main">
             <p className="small muted" style={{ marginBottom: 10 }}>Module 6 listening: {m6.listening.title}</p>
-            <blockquote style={{ margin: 0, font: '700 clamp(22px, 3vw, 32px)/1.25 var(--display)', letterSpacing: '-0.02em', maxWidth: '28ch' }}>“{quote}”</blockquote>
+            <blockquote style={{ margin: 0, font: '600 clamp(22px, 3vw, 32px)/1.25 var(--display)', maxWidth: '28ch', textWrap: 'balance' }}>“{quote}”</blockquote>
             <p style={{ marginTop: 18 }}><b>feeder</b> – a line that takes power from a substation busbar to consumers. <span className="muted">KZ: фидер. RU: фидер (отходящая линия)</span></p>
           </div>
           <div className="side stack">
-            <p>Every module has a listening text written for the course, with a transcript, and a speaking task you record and compare with a model. Everything is open without an account.</p>
+            <p>Every module has a video lesson, a listening text written for the course with its transcript, and a speaking task you record and compare with a model. Everything is open without an account.</p>
             <Link className="btn line" to="/modules/6">Listen in Module 6</Link>
           </div>
         </div>
@@ -101,10 +101,10 @@ export const Home = () => {
               ['/grammar', 'Grammar for Engineers', 'The passive, conditionals, cause and effect, modal verbs for safety rules, with examples from the job.'],
               ['/writing', 'Writing Lab', 'Templates, models and checklists: a fault report, a test report, an email to a supplier, a description of a diagram.'],
               ['/speaking', 'Speaking Studio', 'Phrases for meetings, phone calls and presentations, and a recorder to practise without a partner.'],
-              ['/progress', 'Self-check and progress', 'Test results, can-do ratings from 1 to 4 and a study log that you can show your teacher.'],
+              ['/progress', 'Self-check and progress', 'Test results, can-do ratings from 1 to 4 and a log of the hours you study, kept in your account.'],
             ].map(([to, t, d]) => (
               <div key={to}>
-                <dt style={{ marginBottom: 6 }}><Link to={to} style={{ font: '700 18px var(--display)', letterSpacing: '-0.01em' }}>{t}</Link></dt>
+                <dt style={{ marginBottom: 6 }}><Link to={to} style={{ font: '600 19px var(--body)' }}>{t}</Link></dt>
                 <dd style={{ margin: 0 }}>{d}</dd>
               </div>
             ))}
@@ -137,15 +137,6 @@ export const Home = () => {
         </div>
       </section>
 
-      <section className="band white">
-        <div className="wrap section split">
-          <div className="main stack">
-            <h2>For teachers</h2>
-            <p style={{ maxWidth: '62ch' }}>Students can download their progress log, module test scores and can-do ratings as a file and hand it in. The guide's recommendations on monitoring independent work are in Part 4.5 of the guide.</p>
-          </div>
-          <div className="side"><Link className="btn line" to="/progress">See the progress page</Link></div>
-        </div>
-      </section>
     </>
   )
 }

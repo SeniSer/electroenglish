@@ -49,7 +49,7 @@ export const Test = () => {
       </div>
       <div className="row" style={{ gap: 6, marginBottom: 32 }} role="img" aria-label={`${picks.filter((p) => p !== undefined).length} of ${questions.length} answered`}>
         {questions.map((q, k) => (
-          <span key={k} style={{ flex: 1, minWidth: 12, height: 10, border: '2px solid var(--ink)', background: picks[k] === undefined ? 'var(--white)' : picks[k] === q.answer ? 'var(--blue)' : 'var(--violet)' }} />
+          <span key={k} style={{ flex: 1, minWidth: 12, height: 10, border: '1px solid var(--line-strong)', background: picks[k] === undefined ? 'var(--white)' : picks[k] === q.answer ? 'var(--blue)' : 'var(--violet)' }} />
         ))}
       </div>
 
@@ -57,7 +57,7 @@ export const Test = () => {
         <>
           <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
             <legend className="small muted" style={{ marginBottom: 8 }}>Question {i + 1} of {questions.length}</legend>
-            <p style={{ font: '700 23px/1.3 var(--display)', letterSpacing: '-0.015em', marginBottom: 22 }}>{cur.q}</p>
+            <p style={{ font: '600 23px/1.3 var(--display)', marginBottom: 22 }}>{cur.q}</p>
             <div className="stack" style={{ '--gap': '10px' }}>
               {cur.options.map((o, k) => {
                 const cls = answered ? (k === cur.answer ? ' right' : k === pick ? ' wrong' : '') : ''
@@ -86,7 +86,7 @@ export const Test = () => {
 
       {done && (
         <section className="panel stack" style={{ '--gap': '16px' }}>
-          <p style={{ font: '700 56px/1 var(--display)', color: pct >= PASS_MARK ? 'var(--ink)' : 'var(--bad)' }}>{pct} %</p>
+          <p style={{ font: '600 56px/1 var(--display)', color: pct >= PASS_MARK ? 'var(--ink)' : 'var(--bad)' }}>{pct} %</p>
           <p className="lead">{pct >= PASS_MARK ? 'Passed. Now rate your can-do statements again and fill in the progress log.' : `Below ${PASS_MARK} %. Go back to the parts below, then take the test again.`}</p>
           {review.length > 0 && <><h2 style={{ fontSize: 19 }}>Go back to</h2><ul style={{ margin: 0, paddingLeft: 20 }}>{review.map((r) => <li key={r}>{r}</li>)}</ul></>}
           <div className="row" style={{ gap: 16 }}>

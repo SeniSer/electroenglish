@@ -13,8 +13,8 @@ const LINKS = [
 
 export const Logo = () => (
   <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="1.5" y="1.5" width="29" height="29" fill="#D8CFF6" stroke="#161A4A" strokeWidth="3" />
-    <path d="M8 16c2.7-6.5 5.3-6.5 8 0s5.3 6.5 8 0" fill="none" stroke="#3446B8" strokeWidth="3" />
+    <rect width="32" height="32" rx="8" fill="#EFEBFB" />
+    <path d="M8 16c2.7-6.5 5.3-6.5 8 0s5.3 6.5 8 0" fill="none" stroke="#3A52BE" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 )
 
@@ -41,7 +41,7 @@ const Header = () => {
             </>
           ) : (
             <>
-              <Link to="/login" style={{ color: 'var(--ink)' }}>Log in</Link>
+              <Link to="/login">Log in</Link>
               <Link className="btn small" to="/register">Create account</Link>
             </>
           )}
@@ -66,11 +66,15 @@ const Footer = () => (
   </footer>
 )
 
-export const Layout = ({ children }) => (
-  <>
-    <a href="#main" className="sr-only">Skip to content</a>
-    <Header />
-    <main id="main">{children}</main>
-    <Footer />
-  </>
-)
+export const Layout = ({ children }) => {
+  const { ready, saveError } = useStore()
+  return (
+    <>
+      <a href="#main" className="sr-only">Skip to content</a>
+      <Header />
+      {saveError && <div className="wrap" style={{ paddingTop: 16 }}><p className="error" role="alert">Your last change was not saved. {saveError}</p></div>}
+      <main id="main">{ready ? children : <p className="loading">Loading…</p>}</main>
+      <Footer />
+    </>
+  )
+}

@@ -2,18 +2,18 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store.jsx'
 
-const ROLES = [['student', 'A student'], ['engineer', 'A practising engineer'], ['teacher', 'A teacher']]
+const ROLES = [['student', 'A student'], ['engineer', 'A practising engineer']]
 
-const LocalNote = () => (
+const PrivacyNote = () => (
   <p className="small muted" style={{ marginTop: 20, maxWidth: '52ch' }}>
-    Accounts are kept in this browser on this computer. If you open the site on another computer, create the account there too, or move your progress with the download on the progress page.
+    Your account and progress are saved on the site's server, so you can log in from any computer. Passwords are stored only as a secure hash.
   </p>
 )
 
 export const Register = () => {
   const { register } = useStore()
   const nav = useNavigate()
-  const [f, setF] = useState({ name: '', email: '', password: '', role: 'student', group: '' })
+  const [f, setF] = useState({ name: '', email: '', password: '', role: 'student', affiliation: '' })
   const [error, setError] = useState('')
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const submit = async (e) => {
@@ -26,7 +26,7 @@ export const Register = () => {
   return (
     <div className="wrap section" style={{ maxWidth: 620 }}>
       <h1 style={{ marginBottom: 12 }}>Create your account</h1>
-      <p className="lead" style={{ marginBottom: 28 }}>Free. Your ratings, test results and study hours will be kept. Anything you did before signing up moves into the account.</p>
+      <p className="lead" style={{ marginBottom: 28 }}>Free. Your ratings, test results and study hours are saved to your account. Anything you did before signing up moves into it.</p>
       <form className="panel" onSubmit={submit} noValidate>
         <div className="field"><label htmlFor="r-name">Your name</label><input id="r-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} /></div>
         <div className="field"><label htmlFor="r-email">Email</label><input id="r-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></div>
@@ -35,12 +35,12 @@ export const Register = () => {
           <legend className="label">I am…</legend>
           <div className="chips">{ROLES.map(([id, label]) => <button key={id} type="button" className="chip" aria-pressed={f.role === id} onClick={() => setF({ ...f, role: id })}>{label}</button>)}</div>
         </fieldset>
-        <div className="field"><label htmlFor="r-group">{f.role === 'teacher' ? 'Your group name' : 'Group or teacher (optional)'}</label><input id="r-group" type="text" value={f.group} onChange={set('group')} style={{ maxWidth: 280 }} /><p className="hint">It is printed on your progress log, so your teacher knows whose it is.</p></div>
+        <div className="field"><label htmlFor="r-aff">{f.role === 'engineer' ? 'Company or job title (optional)' : 'University and group (optional)'}</label><input id="r-aff" type="text" value={f.affiliation} onChange={set('affiliation')} style={{ maxWidth: 360 }} /></div>
         {error && <p className="error" role="alert" style={{ marginBottom: 18 }}>{error}</p>}
         <button className="btn" type="submit">Create account</button>
         <p style={{ marginTop: 16 }}>Already have an account? <Link to="/login">Log in</Link></p>
       </form>
-      <LocalNote />
+      <PrivacyNote />
     </div>
   )
 }
@@ -64,7 +64,7 @@ export const Login = () => {
         <button className="btn" type="submit">Log in</button>
         <p style={{ marginTop: 16 }}>New here? <Link to="/register">Create an account</Link></p>
       </form>
-      <LocalNote />
+      <PrivacyNote />
     </div>
   )
 }

@@ -80,7 +80,7 @@ export const Glossary = () => {
           </table>
         </div>
       ) : <p className="panel">No term matches. Check the spelling, choose “All modules”, or clear the letter.</p>}
-      <p className="small muted" style={{ marginTop: 18, maxWidth: '70ch' }}>† Kazakh terms marked with a dagger vary between sources; check them with your teacher or a terminological dictionary. The audio uses your computer’s English voice.</p>
+      <p className="small muted" style={{ marginTop: 18, maxWidth: '70ch' }}>† Kazakh terms marked with a dagger vary between sources; check them in a terminological dictionary. The audio uses your computer’s English voice.</p>
     </div>
   )
 }

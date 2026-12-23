@@ -18,11 +18,11 @@ const ReferencePage = ({ base, title, lead, group, extra }) => {
       <p className="lead" style={{ marginBottom: 32 }}>{lead}</p>
       <div className="split">
         <nav className="side" aria-label={title} style={{ flexBasis: 260, flexGrow: 0 }}>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '3px solid var(--ink)' }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '1px solid var(--line)' }}>
             {group.sections.map((s, k) => (
               <li key={k} style={{ borderBottom: '1px solid var(--line)' }}>
                 <Link to={`${base}/${k}`} aria-current={k === index ? 'page' : undefined}
-                  style={{ display: 'block', padding: '10px 0', textDecoration: 'none', color: 'var(--ink)', fontWeight: k === index ? 600 : 400, background: k === index ? 'var(--lilac)' : 'transparent', paddingLeft: 12, paddingRight: 12 }}>
+                  style={{ display: 'block', padding: '10px 0', textDecoration: 'none', color: 'var(--ink)', fontWeight: k === index ? 600 : 400, background: k === index ? 'var(--blue-soft)' : 'transparent', borderRadius: 8, paddingLeft: 12, paddingRight: 12 }}>
                   {strip(s.title)}
                 </Link>
               </li>

@@ -52,7 +52,7 @@ export const Start = () => {
           <div className="panel stack" style={{ '--gap': '12px' }}>
             <h2 style={{ fontSize: 20 }}>{user ? `Logged in as ${user.name}` : 'Save your work'}</h2>
             {user
-              ? <><p>Your ratings are saved to your account in this browser.</p><Link className="btn" to="/modules/1">Go to Module 1</Link></>
+              ? <><p>Your ratings are saved to your account.</p><Link className="btn" to="/modules/1">Go to Module 1</Link></>
               : <><p>Your ratings already work without an account. Create one to keep them with your test results and study hours.</p><Link className="btn" to="/register">Create a free account</Link><p className="small">Have one? <Link to="/login">Log in</Link></p></>}
           </div>
           <div className="stack" style={{ '--gap': '10px' }}>
