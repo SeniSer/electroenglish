@@ -43,6 +43,14 @@ const SCHEMA = [
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS placement_attempts (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    method     TEXT NOT NULL,
+    start      INTEGER NOT NULL,
+    result     TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
 ]
 
 export class NoDatabaseError extends Error {}

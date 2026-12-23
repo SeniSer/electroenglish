@@ -21,7 +21,7 @@ export const Register = () => {
     if (!f.name.trim()) return setError('Write your name.')
     if (!/^\S+@\S+\.\S+$/.test(f.email)) return setError('Write a full email address, for example aigerim@mail.kz.')
     if (f.password.length < 8) return setError('The password needs at least 8 characters.')
-    try { await register(f); nav('/progress') } catch (err) { setError(err.message) }
+    try { await register(f); nav(f.role === 'engineer' ? '/placement' : '/progress') } catch (err) { setError(err.message) }
   }
   return (
     <div className="wrap section" style={{ maxWidth: 620 }}>

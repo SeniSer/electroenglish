@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Rail } from '../components/Rail.jsx'
 import { Rating, canDoStatements } from './Start.jsx'
 import { useStore } from '../store.jsx'
-import { modules, moduleStatus, PASS_MARK, unitsOf, weeksOf } from '../lib/course.js'
+import { modules, moduleStatus, PASS_MARK, skippedByPlacement, unitsOf, weeksOf } from '../lib/course.js'
 
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0)
 const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1)
@@ -25,10 +25,13 @@ export const Progress = () => {
       <div className="row between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
         <div className="stack" style={{ '--gap': '8px' }}>
           <h1>My progress</h1>
-          <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules passed, {fmt(hours)} hours in the log.</p>
+          <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules done, {fmt(hours)} hours in the log.</p>
           <SaveStatus />
         </div>
       </div>
+      {user?.role === 'engineer' && (data.placement?.result
+        ? <p className="no-print" style={{ marginBottom: 24 }}>Your placement test put you at Module {data.placement.result.start}. <Link to="/placement">See the result or take it again</Link>.</p>
+        : <div className="panel row between no-print" style={{ marginBottom: 32 }}><p>Already use English at work? A 20-minute placement test shows which module to start from.</p><Link className="btn" to="/placement">Take the placement test</Link></div>)}
       {!user && <p className="panel no-print" style={{ marginBottom: 32 }}>You are not logged in, so your work is saved only in this browser. <Link to="/register">Create an account</Link> to keep it and open it from any computer.</p>}
 
       <div className="split">
@@ -56,7 +59,7 @@ export const Progress = () => {
                   <div className="row between" style={{ alignItems: 'flex-start' }}>
                     <div>
                       <Link to={`/modules/${m.n}`} style={{ color: 'var(--ink)', fontWeight: 600 }}>{m.n}. {m.title}</Link>
-                      <p className="small muted">{t ? (t.best >= PASS_MARK ? `Test passed, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : 'Test below the pass mark') : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
+                      <p className="small muted">{skippedByPlacement(data, m.n) && !(t && t.best >= PASS_MARK) ? 'Done by the placement test' : t ? (t.best >= PASS_MARK ? `Test passed, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : 'Test below the pass mark') : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
                     </div>
                     <div className="row" style={{ gap: 14 }}>
                       {t && t.best < PASS_MARK && <Link to={`/modules/${m.n}/test`} className="no-print">Retake</Link>}
