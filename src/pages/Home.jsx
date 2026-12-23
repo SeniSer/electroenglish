@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Rail } from '../components/Rail.jsx'
 import { useStore } from '../store.jsx'
 import { getModule, moduleStatus, modules, weeksOf } from '../lib/course.js'
@@ -8,12 +8,14 @@ const sampleTerms = ['busbar', 'single-line diagram', 'power losses', 'dispatch 
 
 export const Home = () => {
   const { data, user } = useStore()
+  const [params] = useSearchParams()
   const glossary = sampleTerms.map((en) => content.glossary.find((g) => g.en.startsWith(en))).filter(Boolean)
   const m6 = getModule(6)
   // An exact excerpt from the dispatcher's line in the transcript.
   const quote = 'A tree may have fallen on the line. Don’t switch the feeder on again.'
   return (
     <>
+      {params.get('deleted') && <div className="wrap" style={{ paddingTop: 20 }}><p className="success" role="status">Your account and all its progress have been deleted.</p></div>}
       <section className="band lilac">
         <div className="wrap section">
           <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>

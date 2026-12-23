@@ -44,7 +44,9 @@ npm start
 
 - Passwords are stored as scrypt hashes. A login creates a session cookie (30 days); the database keeps only a hash of it.
 - A visitor can use everything without an account. Their work is kept in the browser and moves into the account when they register.
-- API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `PUT /api/progress`.
+- API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `DELETE /api/me` (needs the password), `PUT /api/progress`.
+- Progress is saved to the database about half a second after each change, and again when the learner leaves the page. If a save fails, the site retries every 5 seconds and shows a warning.
+- A learner can delete their account on My progress. This removes the account, its sessions and all progress.
 - To back up a local database, copy `data/electroenglish.db` while the server is stopped. Turso keeps its own backups.
 
 ## Content

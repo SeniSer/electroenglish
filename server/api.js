@@ -1,5 +1,5 @@
 import express from 'express'
-import { NoDatabaseError, one, query } from './db.js'
+import { NoDatabaseError, one, query, queryAll } from './db.js'
 import { checkPassword, currentUser, endSession, hashPassword, requireUser, startSession } from './auth.js'
 
 export const api = express.Router()
@@ -98,6 +98,23 @@ api.patch('/me', requireUser, async (req, res) => {
   await query('UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation) WHERE id = ?',
     [name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), req.user.id])
   res.json({ user: await userById(req.user.id) })
+})
+
+// Deleting an account removes the learner's row, every session and all
+// progress. It asks for the password again so a borrowed computer with an
+// open session cannot do it.
+api.delete('/me', requireUser, async (req, res) => {
+  const row = await one('SELECT password_hash FROM users WHERE id = ?', [req.user.id])
+  if (!row || !(await checkPassword(String(req.body?.password || ''), row.password_hash))) {
+    return res.status(401).json({ error: 'The password is wrong. Your account was not deleted.' })
+  }
+  await queryAll([
+    ['DELETE FROM progress WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM sessions WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM users WHERE id = ?', [req.user.id]],
+  ])
+  res.clearCookie('ee_session', { path: '/' })
+  res.status(204).end()
 })
 
 api.use((req, res) => res.status(404).json({ error: 'Unknown address.' }))

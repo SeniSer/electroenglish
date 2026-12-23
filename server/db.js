@@ -60,4 +60,10 @@ export const query = async (sql, args = []) => {
   return client.execute({ sql, args })
 }
 
+// Runs several statements as one transaction: all of them or none.
+export const queryAll = async (statements) => {
+  const client = await init()
+  return client.batch(statements.map(([sql, args]) => ({ sql, args })), 'write')
+}
+
 export const one = async (sql, args) => (await query(sql, args)).rows[0] || null

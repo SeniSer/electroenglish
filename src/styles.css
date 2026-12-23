@@ -96,6 +96,8 @@ a:hover { color: var(--blue-dark); text-decoration-thickness: 2px; }
 .btn.small { font-size: 16px; padding: 8px 16px; min-height: 44px; }
 .btn.on-dark { background: var(--white); color: var(--deep); border-color: var(--white); }
 .btn.on-dark:hover { background: var(--amber-soft); color: var(--deep); }
+.btn.danger { background: var(--bad); border-color: var(--bad); }
+.btn.danger:hover { background: #862E3B; border-color: #862E3B; }
 .btn[disabled] { background: #A9AED0; border-color: #A9AED0; cursor: not-allowed; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
