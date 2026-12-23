@@ -3,12 +3,12 @@
 A free self-study website for the guide "Professional English for Electrical Engineers: A Self-Study Guide (B1)". Students and practising engineers create an account, and their test results, can-do ratings, flashcards and study hours are saved in a database.
 
 - **Front end:** React 19, React Router, Vite (`src/`)
-- **Back end:** Node.js with Express (`server/`)
-- **Database:** SQLite, built into Node.js (`node:sqlite`), one file: `data/electroenglish.db`
+- **Back end:** Node.js with Express (`server/`). On Vercel the same code runs as a Vercel Function (`api/index.js`).
+- **Database:** SQLite through libSQL. On your computer it is one file, `data/electroenglish.db`. On Vercel it is a Turso database (hosted SQLite).
 
 ## Run it on Windows
 
-1. Install Node.js, the LTS version (22.13 or newer), from https://nodejs.org.
+1. Install Node.js, the LTS version, from https://nodejs.org.
 2. Double-click `start.bat`. The first time it installs what the site needs (about a minute, needs internet). Then the browser opens http://localhost:5173.
 3. To stop the site, close the black window. Accounts stay in `data/electroenglish.db`.
 
@@ -19,7 +19,18 @@ npm install
 npm run dev
 ```
 
-## Put it online
+## Put it online with Vercel
+
+Vercel builds the site from GitHub on every push to `main`. Vercel does not keep files between requests, so accounts need a hosted database. Connect Turso once:
+
+1. In the Vercel dashboard, open the project and go to **Storage**.
+2. Choose **Create Database**, pick **Turso Cloud** (free plan), and create a database.
+3. Connect it to this project for Production and Preview. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project.
+4. Redeploy (Deployments, the latest one, **Redeploy**). The tables are created on the first request.
+
+Until a database is connected, the site works for guests and the sign-up form says that accounts are not available yet.
+
+## Run it on your own server
 
 ```
 npm install
@@ -27,14 +38,14 @@ npm run build
 npm start
 ```
 
-`npm start` serves the built site and the API on port 8080 (set `PORT` to change it). Any host that runs Node.js works (a VPS, Render, Railway). Keep the `data` folder on a persistent disk, run it behind HTTPS and set `EE_SECURE=1` so the login cookie is sent only over HTTPS. `EE_DB` sets another path for the database file.
+`npm start` serves the built site and the API on port 8080 (set `PORT` to change it). Run it behind HTTPS and set `EE_SECURE=1` so the login cookie is sent only over HTTPS. `EE_DB` sets another path for the database file, and `TURSO_DATABASE_URL` with `TURSO_AUTH_TOKEN` use a Turso database instead.
 
 ## How accounts work
 
 - Passwords are stored as scrypt hashes. A login creates a session cookie (30 days); the database keeps only a hash of it.
 - A visitor can use everything without an account. Their work is kept in the browser and moves into the account when they register.
 - API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `PUT /api/progress`.
-- To back up, copy `data/electroenglish.db` while the server is stopped.
+- To back up a local database, copy `data/electroenglish.db` while the server is stopped. Turso keeps its own backups.
 
 ## Content
 

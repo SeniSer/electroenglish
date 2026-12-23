@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { api } from './api.js'
 import { pruneSessions } from './auth.js'
-import { DB_PATH } from './db.js'
+import { DB_LOCATION } from './db.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const production = process.argv.includes('--prod')
@@ -30,8 +30,8 @@ if (production) {
   app.use(vite.middlewares)
 }
 
-pruneSessions()
+pruneSessions().catch((err) => console.error('Could not open the database:', err.message))
 app.listen(port, () => {
   console.log(`ElectroEnglish B1 is running at http://localhost:${port}`)
-  console.log(`Accounts are saved in ${DB_PATH}`)
+  console.log(`Accounts are saved in ${DB_LOCATION}`)
 })

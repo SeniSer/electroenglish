@@ -1,5 +1,5 @@
 import express from 'express'
-import { db } from './db.js'
+import { NoDatabaseError, one, query } from './db.js'
 import { checkPassword, currentUser, endSession, hashPassword, requireUser, startSession } from './auth.js'
 
 export const api = express.Router()
@@ -9,15 +9,18 @@ const ROLES = ['student', 'engineer']
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_DATA = 500_000
 
-const loadProgress = (userId) => {
-  const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(userId)
+const loadProgress = async (userId) => {
+  const row = await one('SELECT data FROM progress WHERE user_id = ?', [userId])
   return row ? JSON.parse(row.data) : {}
 }
 
-const saveProgress = (userId, data) => {
-  db.prepare(`
-    INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, datetime('now'))
-    ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`).run(userId, JSON.stringify(data))
+const saveProgress = (userId, data) => query(`
+  INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, datetime('now'))
+  ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [userId, JSON.stringify(data)])
+
+const userById = async (id) => {
+  const u = await one('SELECT id, email, name, role, affiliation FROM users WHERE id = ?', [id])
+  return u && { id: Number(u.id), email: u.email, name: u.name, role: u.role, affiliation: u.affiliation }
 }
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -42,65 +45,65 @@ api.post('/register', async (req, res) => {
   if (!EMAIL.test(cleanEmail)) return res.status(400).json({ error: 'Write a full email address, for example aigerim@mail.kz.' })
   if (String(password).length < 8) return res.status(400).json({ error: 'The password needs at least 8 characters.' })
   if (!ROLES.includes(role)) return res.status(400).json({ error: 'Choose student or practising engineer.' })
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(cleanEmail)) {
+  if (await one('SELECT 1 FROM users WHERE email = ?', [cleanEmail])) {
     return res.status(409).json({ error: 'An account with this email already exists. Log in instead.' })
   }
-  const result = db.prepare('INSERT INTO users (email, name, role, affiliation, password_hash) VALUES (?, ?, ?, ?, ?)')
-    .run(cleanEmail, String(name).trim().slice(0, 120), role, String(affiliation).trim().slice(0, 160), await hashPassword(String(password)))
+  const result = await query('INSERT INTO users (email, name, role, affiliation, password_hash) VALUES (?, ?, ?, ?, ?)',
+    [cleanEmail, String(name).trim().slice(0, 120), role, String(affiliation).trim().slice(0, 160), await hashPassword(String(password))])
   const userId = Number(result.lastInsertRowid)
   // Work done before signing up comes along into the new account.
   const start = isPlainObject(data) && JSON.stringify(data).length < MAX_DATA ? data : {}
-  saveProgress(userId, start)
-  startSession(res, userId)
-  res.status(201).json({ user: currentUserById(userId), data: start })
+  await saveProgress(userId, start)
+  await startSession(res, userId)
+  res.status(201).json({ user: await userById(userId), data: start })
 })
-
-const currentUserById = (id) => db.prepare('SELECT id, email, name, role, affiliation FROM users WHERE id = ?').get(id)
 
 api.post('/login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase()
   const password = String(req.body?.password || '')
   if (tooManyFailures(email)) return res.status(429).json({ error: 'Too many wrong attempts. Wait 15 minutes and try again.' })
-  const row = db.prepare('SELECT id, password_hash FROM users WHERE email = ?').get(email)
+  const row = await one('SELECT id, password_hash FROM users WHERE email = ?', [email])
   if (!row || !(await checkPassword(password, row.password_hash))) {
     noteFailure(email)
     return res.status(401).json({ error: 'The email or password is wrong. Check both and try again.' })
   }
   failures.delete(email)
-  startSession(res, row.id)
-  res.json({ user: currentUserById(row.id), data: loadProgress(row.id) })
+  const id = Number(row.id)
+  await startSession(res, id)
+  res.json({ user: await userById(id), data: await loadProgress(id) })
 })
 
-api.post('/logout', (req, res) => {
-  endSession(req, res)
+api.post('/logout', async (req, res) => {
+  await endSession(req, res)
   res.status(204).end()
 })
 
-api.get('/me', (req, res) => {
-  const user = currentUser(req)
+api.get('/me', async (req, res) => {
+  const user = await currentUser(req)
   if (!user) return res.json({ user: null })
-  res.json({ user, data: loadProgress(user.id) })
+  res.json({ user, data: await loadProgress(user.id) })
 })
 
-api.put('/progress', requireUser, (req, res) => {
+api.put('/progress', requireUser, async (req, res) => {
   const data = req.body?.data
   if (!isPlainObject(data)) return res.status(400).json({ error: 'Progress must be an object.' })
   if (JSON.stringify(data).length > MAX_DATA) return res.status(413).json({ error: 'Progress is too large to save.' })
-  saveProgress(req.user.id, data)
+  await saveProgress(req.user.id, data)
   res.status(204).end()
 })
 
-api.patch('/me', requireUser, (req, res) => {
+api.patch('/me', requireUser, async (req, res) => {
   const { name, affiliation } = req.body || {}
   if (name !== undefined && !String(name).trim()) return res.status(400).json({ error: 'Write your name.' })
-  db.prepare('UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation) WHERE id = ?')
-    .run(name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), req.user.id)
-  res.json({ user: currentUserById(req.user.id) })
+  await query('UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation) WHERE id = ?',
+    [name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), req.user.id])
+  res.json({ user: await userById(req.user.id) })
 })
 
 api.use((req, res) => res.status(404).json({ error: 'Unknown address.' }))
 // eslint-disable-next-line no-unused-vars
 api.use((err, req, res, next) => {
+  if (err instanceof NoDatabaseError) return res.status(503).json({ error: err.message })
   console.error(err)
   res.status(500).json({ error: 'The server could not save this. Try again in a minute.' })
 })

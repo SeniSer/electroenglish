@@ -1,21 +1,30 @@
-import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-// One SQLite file holds every account and its progress. It is created on the
-// first start. Back it up by copying the file while the server is stopped.
+// On your own computer the database is one SQLite file, data/electroenglish.db,
+// created on the first start. On Vercel, where files are not kept, it is a
+// Turso database (hosted SQLite): Vercel sets TURSO_DATABASE_URL and
+// TURSO_AUTH_TOKEN when Turso is connected to the project.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const DB_PATH = process.env.EE_DB || resolve(root, 'data', 'electroenglish.db')
 
-mkdirSync(dirname(DB_PATH), { recursive: true })
-export const db = new DatabaseSync(DB_PATH)
+const localFile = process.env.EE_DB || resolve(root, 'data', 'electroenglish.db')
+export const DB_LOCATION = process.env.TURSO_DATABASE_URL ? 'Turso' : process.env.VERCEL ? 'none' : localFile
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
+const connect = async () => {
+  if (process.env.TURSO_DATABASE_URL) {
+    // The web client talks to Turso over HTTPS and needs no native code.
+    const { createClient } = await import('@libsql/client/web')
+    return createClient({ url: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN })
+  }
+  if (process.env.VERCEL) throw new NoDatabaseError('Accounts are not available yet: the site has no database connected.')
+  mkdirSync(dirname(localFile), { recursive: true })
+  const { createClient } = await import('@libsql/client')
+  return createClient({ url: pathToFileURL(localFile).href })
+}
 
-  CREATE TABLE IF NOT EXISTS users (
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY,
     email         TEXT NOT NULL UNIQUE,
     name          TEXT NOT NULL,
@@ -23,17 +32,32 @@ db.exec(`
     affiliation   TEXT NOT NULL DEFAULT '',
     password_hash TEXT NOT NULL,
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS sessions (
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS progress (
+  )`,
+  `CREATE TABLE IF NOT EXISTS progress (
     user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-`)
+  )`,
+]
+
+export class NoDatabaseError extends Error {}
+
+let ready = null
+const init = () => {
+  ready ??= connect()
+    .then(async (client) => { await client.batch(SCHEMA, 'write'); return client })
+    .catch((err) => { ready = null; throw err })
+  return ready
+}
+
+export const query = async (sql, args = []) => {
+  const client = await init()
+  return client.execute({ sql, args })
+}
+
+export const one = async (sql, args) => (await query(sql, args)).rows[0] || null
