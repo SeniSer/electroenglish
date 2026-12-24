@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto'
 import express from 'express'
-import { NoDatabaseError, one, query, queryAll } from './db.js'
+import { DB_LOCATION, NoDatabaseError, one, query, queryAll } from './db.js'
 import { checkPassword, currentUser, endSession, hashPassword, requireUser, startSession } from './auth.js'
 import { aiConfigured, countWords, MIN_WORDS, publicTest, scorePlacement } from './placement.js'
 
@@ -77,6 +78,22 @@ api.post('/login', async (req, res) => {
 api.post('/logout', async (req, res) => {
   await endSession(req, res)
   res.status(204).end()
+})
+
+// For checking that every deployment uses the same database: a short
+// fingerprint of the database address (not the address itself) and how many
+// accounts it holds. No account details.
+api.get('/health', async (req, res) => {
+  const url = process.env.TURSO_DATABASE_URL || ''
+  const row = await one('SELECT COUNT(*) AS n, MIN(created_at) AS first FROM users')
+  res.json({
+    database: DB_LOCATION === 'Turso' ? 'Turso' : DB_LOCATION === 'none' ? 'none' : 'local file',
+    fingerprint: url ? createHash('sha256').update(url).digest('hex').slice(0, 10) : null,
+    accounts: Number(row.n),
+    oldestAccount: row.first,
+    deployment: process.env.VERCEL_DEPLOYMENT_ID || null,
+    env: process.env.VERCEL_ENV || null,
+  })
 })
 
 api.get('/me', async (req, res) => {
