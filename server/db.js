@@ -43,6 +43,14 @@ const SCHEMA = [
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS placement_attempts (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    method     TEXT NOT NULL,
+    start      INTEGER NOT NULL,
+    result     TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
 ]
 
 export class NoDatabaseError extends Error {}
@@ -58,6 +66,12 @@ const init = () => {
 export const query = async (sql, args = []) => {
   const client = await init()
   return client.execute({ sql, args })
+}
+
+// Runs several statements as one transaction: all of them or none.
+export const queryAll = async (statements) => {
+  const client = await init()
+  return client.batch(statements.map(([sql, args]) => ({ sql, args })), 'write')
 }
 
 export const one = async (sql, args) => (await query(sql, args)).rows[0] || null

@@ -55,6 +55,11 @@ export const Start = () => {
               ? <><p>Your ratings are saved to your account.</p><Link className="btn" to="/modules/1">Go to Module 1</Link></>
               : <><p>Your ratings already work without an account. Create one to keep them with your test results and study hours.</p><Link className="btn" to="/register">Create a free account</Link><p className="small">Have one? <Link to="/login">Log in</Link></p></>}
           </div>
+          <div className="panel stack" style={{ '--gap': '12px' }}>
+            <h2 style={{ fontSize: 20 }}>Already use English at work?</h2>
+            <p>Practising engineers can take a 20-minute placement test and skip the modules they already know.</p>
+            <Link className="btn line" to="/placement">Take the placement test</Link>
+          </div>
           <div className="stack" style={{ '--gap': '10px' }}>
             <h2 style={{ fontSize: 20 }}>You will need</h2>
             <ul style={{ margin: 0, paddingLeft: 20 }}>

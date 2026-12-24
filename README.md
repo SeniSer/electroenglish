@@ -40,11 +40,19 @@ npm start
 
 `npm start` serves the built site and the API on port 8080 (set `PORT` to change it). Run it behind HTTPS and set `EE_SECURE=1` so the login cookie is sent only over HTTPS. `EE_DB` sets another path for the database file, and `TURSO_DATABASE_URL` with `TURSO_AUTH_TOKEN` use a Turso database instead.
 
+## Placement test for engineers
+
+Practising engineers can take a placement test (`/placement`): 24 questions and three short writing tasks. The server scores it (`server/placement.js`, questions in `src/data/placement.js`) and the learner starts from the first module they don't know yet. Earlier modules count as done but stay open.
+
+The writing is checked by Google's Gemini API when `GEMINI_API_KEY` is set (Vercel: Settings, Environment Variables). Only the task wording and the answers are sent, never a name or email, because Google may use free-tier input to improve its products. `GEMINI_MODEL` picks another model. Each account can take the test 3 times a week, and after `EE_AI_DAILY_LIMIT` (default 150) AI-checked tests in a day the rest are scored from the questions only. Without a key, or if Gemini fails, the test is scored from the questions only, with a stricter rule.
+
 ## How accounts work
 
 - Passwords are stored as scrypt hashes. A login creates a session cookie (30 days); the database keeps only a hash of it.
 - A visitor can use everything without an account. Their work is kept in the browser and moves into the account when they register.
-- API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `PUT /api/progress`.
+- API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `DELETE /api/me` (needs the password), `PUT /api/progress`.
+- Progress is saved to the database about half a second after each change, and again when the learner leaves the page. If a save fails, the site retries every 5 seconds and shows a warning.
+- A learner can delete their account on My progress. This removes the account, its sessions and all progress.
 - To back up a local database, copy `data/electroenglish.db` while the server is stopped. Turso keeps its own backups.
 
 ## Content

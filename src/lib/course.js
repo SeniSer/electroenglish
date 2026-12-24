@@ -11,7 +11,12 @@ export const PASS_MARK = 70
 // The two weeks of the 16-week plan that belong to a module.
 export const weeksOf = (n) => `${n * 2 - 1}–${n * 2}`
 
+// Modules before the start module of an engineer's placement test count as
+// done; the learner does not need to pass their tests.
+export const skippedByPlacement = (data, n) => (data.placement?.result?.start || 1) > Number(n)
+
 export const moduleStatus = (data, n) => {
+  if (skippedByPlacement(data, n)) return 'done'
   const test = data.tests[n]
   if (test && test.best >= PASS_MARK) return 'done'
   const unitsDone = unitsOf(getModule(n)).filter((_, i) => data.units[`${n}-${i}`]).length

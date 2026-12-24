@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Rail } from '../components/Rail.jsx'
 import { Rating, canDoStatements } from './Start.jsx'
 import { useStore } from '../store.jsx'
-import { modules, moduleStatus, PASS_MARK, unitsOf, weeksOf } from '../lib/course.js'
+import { modules, moduleStatus, PASS_MARK, skippedByPlacement, unitsOf, weeksOf } from '../lib/course.js'
 
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0)
 const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1)
@@ -24,9 +25,13 @@ export const Progress = () => {
       <div className="row between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
         <div className="stack" style={{ '--gap': '8px' }}>
           <h1>My progress</h1>
-          <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules passed, {fmt(hours)} hours in the log.</p>
+          <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules done, {fmt(hours)} hours in the log.</p>
+          <SaveStatus />
         </div>
       </div>
+      {user?.role === 'engineer' && (data.placement?.result
+        ? <p className="no-print" style={{ marginBottom: 24 }}>Your placement test put you at Module {data.placement.result.start}. <Link to="/placement">See the result or take it again</Link>.</p>
+        : <div className="panel row between no-print" style={{ marginBottom: 32 }}><p>Already use English at work? A 20-minute placement test shows which module to start from.</p><Link className="btn" to="/placement">Take the placement test</Link></div>)}
       {!user && <p className="panel no-print" style={{ marginBottom: 32 }}>You are not logged in, so your work is saved only in this browser. <Link to="/register">Create an account</Link> to keep it and open it from any computer.</p>}
 
       <div className="split">
@@ -54,7 +59,7 @@ export const Progress = () => {
                   <div className="row between" style={{ alignItems: 'flex-start' }}>
                     <div>
                       <Link to={`/modules/${m.n}`} style={{ color: 'var(--ink)', fontWeight: 600 }}>{m.n}. {m.title}</Link>
-                      <p className="small muted">{t ? (t.best >= PASS_MARK ? `Test passed, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : 'Test below the pass mark') : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
+                      <p className="small muted">{skippedByPlacement(data, m.n) && !(t && t.best >= PASS_MARK) ? 'Done by the placement test' : t ? (t.best >= PASS_MARK ? `Test passed, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : 'Test below the pass mark') : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
                     </div>
                     <div className="row" style={{ gap: 14 }}>
                       {t && t.best < PASS_MARK && <Link to={`/modules/${m.n}/test`} className="no-print">Retake</Link>}
@@ -141,6 +146,63 @@ export const Progress = () => {
           </table>
         </div>
       </section>
+
+      {user && <Account />}
     </div>
+  )
+}
+
+const timeOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+export const SaveStatus = () => {
+  const { user, saveState, savedAt } = useStore()
+  if (!user) return null
+  const text = saveState === 'saving' ? 'Saving…'
+    : saveState === 'error' ? 'Not saved yet. Trying again…'
+    : savedAt ? `All changes saved to your account at ${timeOf(savedAt)}.` : 'Everything here is saved to your account.'
+  return <p className={`small ${saveState === 'error' ? 'error' : 'muted'}`} role="status">{text}</p>
+}
+
+const Account = () => {
+  const { user, deleteAccount } = useStore()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!password) return setError('Write your password to confirm.')
+    setBusy(true)
+    try {
+      await deleteAccount(password)
+      nav('/?deleted=1')
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="stack no-print" style={{ '--gap': '14px', marginTop: 56 }}>
+      <h2>Your account</h2>
+      <p>{user.name}, {user.email}. {user.role === 'engineer' ? 'Practising engineer' : 'Student'}{user.affiliation ? `, ${user.affiliation}` : ''}.</p>
+      {!open
+        ? <p><button type="button" className="btn line small" onClick={() => setOpen(true)}>Delete my account</button></p>
+        : (
+          <form className="panel stack" style={{ '--gap': '14px', maxWidth: 560, borderColor: 'var(--bad)' }} onSubmit={submit} noValidate>
+            <h3>Delete your account?</h3>
+            <p>This removes your account and all your progress from the database: test results, ratings, flashcards, drafts and study hours. It cannot be undone.</p>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label htmlFor="del-pass">Your password</label>
+              <input id="del-pass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="row">
+              <button type="submit" className="btn danger" disabled={busy}>{busy ? 'Deleting…' : 'Delete my account'}</button>
+              <button type="button" className="btn line" onClick={() => { setOpen(false); setPassword(''); setError('') }}>Keep my account</button>
+            </div>
+          </form>
+        )}
+    </section>
   )
 }

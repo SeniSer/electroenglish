@@ -1,6 +1,7 @@
 import express from 'express'
-import { NoDatabaseError, one, query } from './db.js'
+import { NoDatabaseError, one, query, queryAll } from './db.js'
 import { checkPassword, currentUser, endSession, hashPassword, requireUser, startSession } from './auth.js'
+import { aiConfigured, countWords, MIN_WORDS, publicTest, scorePlacement } from './placement.js'
 
 export const api = express.Router()
 api.use(express.json({ limit: '1mb' }))
@@ -98,6 +99,63 @@ api.patch('/me', requireUser, async (req, res) => {
   await query('UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation) WHERE id = ?',
     [name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), req.user.id])
   res.json({ user: await userById(req.user.id) })
+})
+
+// Placement test. Limits keep the free Gemini allowance for real learners:
+// each account gets ATTEMPTS_PER_WEEK tries a week, and after DAILY_AI_LIMIT
+// AI-checked tests in a day the rest are scored without AI until tomorrow.
+const ATTEMPTS_PER_WEEK = 3
+const DAILY_AI_LIMIT = Number(process.env.EE_AI_DAILY_LIMIT) || 150
+const WEEK = 7 * 86400000
+
+const attemptsThisWeek = async (userId) =>
+  Number((await one('SELECT COUNT(*) AS n FROM placement_attempts WHERE user_id = ? AND created_at > ?', [userId, Date.now() - WEEK])).n)
+
+const aiChecksToday = async () => {
+  const midnight = new Date(); midnight.setUTCHours(0, 0, 0, 0)
+  return Number((await one("SELECT COUNT(*) AS n FROM placement_attempts WHERE method = 'ai' AND created_at >= ?", [midnight.getTime()])).n)
+}
+
+api.get('/placement', requireUser, async (req, res) => {
+  res.json({ ...publicTest(), aiAvailable: aiConfigured(), attemptsLeft: ATTEMPTS_PER_WEEK - await attemptsThisWeek(req.user.id) })
+})
+
+api.post('/placement', requireUser, async (req, res) => {
+  const { answers, writing } = req.body || {}
+  const test = publicTest()
+  if (!Array.isArray(answers) || answers.length !== test.questions.length) return res.status(400).json({ error: 'Answer every question before you finish.' })
+  if (!isPlainObject(writing)) return res.status(400).json({ error: 'Write an answer for each task.' })
+  const clean = Object.fromEntries(test.tasks.map((t) => [t.id, String(writing[t.id] || '').slice(0, 2000)]))
+  if (test.tasks.some((t) => countWords(clean[t.id]) < MIN_WORDS)) return res.status(400).json({ error: `Write at least ${MIN_WORDS} words for each writing task.` })
+  if (await attemptsThisWeek(req.user.id) >= ATTEMPTS_PER_WEEK) {
+    return res.status(429).json({ error: `You have taken the placement test ${ATTEMPTS_PER_WEEK} times this week. You can take it again in a few days, or start from the module it gave you.` })
+  }
+
+  const result = await scorePlacement({ answers: answers.map(Number), writing: clean }, { useAi: await aiChecksToday() < DAILY_AI_LIMIT })
+  await query('INSERT INTO placement_attempts (user_id, method, start, result, created_at) VALUES (?, ?, ?, ?, ?)',
+    [req.user.id, result.method, result.start, JSON.stringify(result), Date.now()])
+  // Keep the result with the rest of the learner's progress.
+  const data = await loadProgress(req.user.id)
+  await saveProgress(req.user.id, { ...data, placement: { result } })
+  res.json({ result, attemptsLeft: ATTEMPTS_PER_WEEK - await attemptsThisWeek(req.user.id) })
+})
+
+// Deleting an account removes the learner's row, every session and all
+// progress. It asks for the password again so a borrowed computer with an
+// open session cannot do it.
+api.delete('/me', requireUser, async (req, res) => {
+  const row = await one('SELECT password_hash FROM users WHERE id = ?', [req.user.id])
+  if (!row || !(await checkPassword(String(req.body?.password || ''), row.password_hash))) {
+    return res.status(401).json({ error: 'The password is wrong. Your account was not deleted.' })
+  }
+  await queryAll([
+    ['DELETE FROM placement_attempts WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM progress WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM sessions WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM users WHERE id = ?', [req.user.id]],
+  ])
+  res.clearCookie('ee_session', { path: '/' })
+  res.status(204).end()
 })
 
 api.use((req, res) => res.status(404).json({ error: 'Unknown address.' }))
