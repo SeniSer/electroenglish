@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { modules } from '../lib/course.js'
-import content from '../data/content.json'
+import { firstLetter, glossary, inModule } from '../lib/glossary.js'
 
-const LETTERS = [...new Set(content.glossary.map((g) => g.en.replace(/^to /, '')[0].toUpperCase()))].sort()
-const firstLetter = (g) => g.en.replace(/^to /, '')[0].toUpperCase()
+const LETTERS = [...new Set(glossary.map(firstLetter))].sort()
 
 const speak = (text) => {
   if (!('speechSynthesis' in window)) return
@@ -23,8 +22,8 @@ export const Glossary = () => {
   const [onlySaved, setOnlySaved] = useState(false)
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return content.glossary.filter((g) =>
-      (mod === 'all' || g.m === mod) &&
+    return glossary.filter((g) =>
+      (mod === 'all' || inModule(g, mod)) &&
       (!letter || firstLetter(g) === letter) &&
       (!onlySaved || data.words[g.en]) &&
       (!s || [g.en, g.kz, g.ru].some((x) => x.toLowerCase().includes(s))))
@@ -34,7 +33,7 @@ export const Glossary = () => {
   return (
     <div className="wrap section">
       <h1 style={{ marginBottom: 10 }}>Technical Glossary</h1>
-      <p className="lead" style={{ marginBottom: 28 }}>The key words of all eight modules in English, Kazakh and Russian. Save a word to add it to your flashcards.</p>
+      <p className="lead" style={{ marginBottom: 28 }}>{glossary.length} terms for all eight modules in English, Kazakh and Russian. Save a word to add it to your flashcards.</p>
       <div className="row" style={{ alignItems: 'flex-end', gap: '16px 24px', marginBottom: 16 }}>
         <div style={{ flex: '1 1 300px', maxWidth: 440 }}>
           <label htmlFor="gq">Find a word in any language</label>
