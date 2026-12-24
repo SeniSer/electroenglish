@@ -58,7 +58,7 @@ The writing is checked by Google's Gemini API when `GEMINI_API_KEY` is set (Verc
 ## Content
 
 - **Video lessons:** YouTube video ids per module are in `src/data/videos.js`. The site only embeds them, so a video disappears from the page if its owner removes it.
-- **Listening:** audio files are in `public/audio`, and their timings, transcripts, credits and licences are in `src/data/listening.js`. The course dialogues are read by computer voices (Kokoro, Apache 2.0).
+- **Listening:** audio files are in `public/audio`, and their timings, transcripts, credits and licences are in `src/data/listening.js`. The course dialogues are read by computer voices (Kokoro, Apache 2.0). The real recordings are US government works in the public domain; four are hosted here and four play directly from Wikimedia Commons.
 - **Course content** from the guide is in `src/data/content.json` (modules, a glossary of 172 terms, grammar, writing, speaking, resources).
 - **Grammar practice** exists for Module 6 only, from the guide's Task B keys. Add more in `src/data/practice.js`.
 - **Module tests** are built from each module's vocabulary, plus extra questions for Module 6 in `src/data/practice.js`.
