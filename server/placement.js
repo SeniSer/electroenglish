@@ -6,7 +6,8 @@ import { PLACEMENT_RULES, placementQuestions, placementTasks } from '../src/data
 // email or account id, because Google may use free-tier input to improve
 // its products. Without GEMINI_API_KEY, or when Gemini fails, the test is
 // scored from the multiple-choice part alone, so nobody is left waiting.
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(Boolean)
+// Flash-Lite answers in a few seconds; on the free tier Flash often took over 25 s.
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean).filter(Boolean)
 const AI_TIMEOUT_MS = 25_000
 const MAX_ANSWER_CHARS = 1500
 
@@ -55,7 +56,6 @@ const askGemini = async (writing) => {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   const body = placementTasks.map((t) => `Task ${t.id}: ${t.prompt}\nAnswer ${t.id}:\n"""${(writing[t.id] || '').slice(0, MAX_ANSWER_CHARS)}"""`).join('\n\n')
   let lastError
-  const failed = []
   for (const model of MODELS) {
     const started = Date.now()
     try {
@@ -79,10 +79,9 @@ const askGemini = async (writing) => {
         score: Math.max(0, Math.min(4, byId[t.id].score)),
         feedback: String(byId[t.id].feedback || '').slice(0, 400),
       }]))
-      return { tasks, model, ms: Date.now() - started, failed }
+      return { tasks, model, ms: Date.now() - started }
     } catch (err) {
       lastError = err
-      failed.push({ model, ms: Date.now() - started, error: String(err.message || err).slice(0, 300) })
       console.error(`Gemini (${model}) could not grade the placement test after ${Date.now() - started} ms:`, err.message)
     }
   }
@@ -103,7 +102,7 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
     try {
       const out = await askGemini(writing)
       graded = out.tasks
-      checkedBy = { model: out.model, ms: out.ms, failed: out.failed }
+      checkedBy = { model: out.model, ms: out.ms }
     } catch { aiError = true }
   }
 
