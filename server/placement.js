@@ -74,10 +74,11 @@ const askGemini = async (writing) => {
       const byId = Object.fromEntries((parsed.tasks || []).map((t) => [t.id, t]))
       if (!placementTasks.every((t) => Number.isInteger(byId[t.id]?.score))) throw new Error('Gemini left out a task')
       console.log(`Gemini (${model}) graded a placement test in ${Date.now() - started} ms`)
-      return Object.fromEntries(placementTasks.map((t) => [t.id, {
+      const tasks = Object.fromEntries(placementTasks.map((t) => [t.id, {
         score: Math.max(0, Math.min(4, byId[t.id].score)),
         feedback: String(byId[t.id].feedback || '').slice(0, 400),
       }]))
+      return { tasks, model, ms: Date.now() - started }
     } catch (err) {
       lastError = err
       console.error(`Gemini (${model}) could not grade the placement test after ${Date.now() - started} ms:`, err.message)
@@ -94,9 +95,14 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
   })
 
   let graded = null
+  let checkedBy = null
   let aiError = false
   if (useAi && aiConfigured()) {
-    try { graded = await askGemini(writing) } catch { aiError = true }
+    try {
+      const out = await askGemini(writing)
+      graded = out.tasks
+      checkedBy = { model: out.model, ms: out.ms }
+    } catch { aiError = true }
   }
 
   // Walk the modules in order; the first one not known is where to start.
@@ -118,6 +124,7 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
     reason: graded ? null : !aiConfigured() ? 'not-configured' : aiError ? 'ai-error' : 'daily-limit',
     modules,
     writing: graded,
+    checkedBy,
     date: Date.now(),
   }
 }
