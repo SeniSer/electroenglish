@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store.jsx'
 import { getModule, plain } from '../lib/course.js'
+import { deckOf } from '../lib/glossary.js'
 import { NotFound } from './NotFound.jsx'
 
 // Spaced repetition in five boxes: box 1 comes back the same day, box 5 after 16 days.
@@ -16,10 +17,11 @@ export const Words = () => {
   const [flipped, setFlipped] = useState(false)
   const [seen, setSeen] = useState(0)
   const now = Date.now()
-  const due = useMemo(() => (m ? m.vocab.filter((v) => (data.words[v.en]?.due ?? 0) <= now) : []), [m, data.words, now])
+  const deck = useMemo(() => (m ? deckOf(m, data.words) : []), [m, data.words])
+  const due = deck.filter((v) => (data.words[v.en]?.due ?? 0) <= now)
   if (!m) return <NotFound />
   const card = due[0]
-  const learned = m.vocab.filter((v) => (data.words[v.en]?.box ?? 0) >= 3).length
+  const learned = deck.filter((v) => (data.words[v.en]?.box ?? 0) >= 3).length
 
   const answer = (knew) => {
     const box = Math.min(5, Math.max(1, knew ? (data.words[card.en]?.box ?? 0) + 1 : 1))
@@ -33,7 +35,7 @@ export const Words = () => {
       <p className="small" style={{ marginBottom: 12 }}><Link to={`/modules/${m.n}`}>Module {m.n}</Link> / Vocabulary trainer</p>
       <h1 style={{ marginBottom: 10 }}>Module {m.n} words</h1>
       <p style={{ marginBottom: 6 }}>Say the translation aloud, then turn the card. Words you know come back later; words you don’t know come back soon.</p>
-      <p className="small muted" style={{ marginBottom: 24 }}>{learned} of {m.vocab.length} words learned. {due.length} to repeat now.</p>
+      <p className="small muted" style={{ marginBottom: 24 }}>{learned} of {deck.length} words learned. {due.length} to repeat now.</p>
       <div className="row" style={{ gap: 8, marginBottom: 20 }}>
         <span className="small" id="wl">Translate into</span>
         <span className="chips" role="group" aria-labelledby="wl">

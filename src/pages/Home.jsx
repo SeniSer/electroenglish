@@ -2,14 +2,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Rail } from '../components/Rail.jsx'
 import { useStore } from '../store.jsx'
 import { getModule, moduleStatus, modules, weeksOf } from '../lib/course.js'
-import content from '../data/content.json'
+import { glossary } from '../lib/glossary.js'
 
 const sampleTerms = ['busbar', 'single-line diagram', 'power losses', 'dispatch centre', 'arc flash']
 
 export const Home = () => {
   const { data, user } = useStore()
   const [params] = useSearchParams()
-  const glossary = sampleTerms.map((en) => content.glossary.find((g) => g.en.startsWith(en))).filter(Boolean)
+  const samples = sampleTerms.map((en) => glossary.find((g) => g.en.startsWith(en))).filter(Boolean)
   const m6 = getModule(6)
   // An exact excerpt from the dispatcher's line in the transcript.
   const quote = 'A tree may have fallen on the line. Don’t switch the feeder on again.'
@@ -83,13 +83,13 @@ export const Home = () => {
         <div className="wrap section split">
           <div className="side stack" style={{ flexBasis: 340 }}>
             <h2>A glossary in three languages</h2>
-            <p>{content.glossary.length} terms in English, Kazakh and Russian. Search in any language, filter by module or letter, and save words to your flashcards.</p>
+            <p>{glossary.length} terms in English, Kazakh and Russian. Search in any language, filter by module or letter, and save words to your flashcards.</p>
             <p><Link to="/glossary">Open the glossary</Link></p>
           </div>
           <div className="main table-box">
             <table>
               <thead><tr><th scope="col">English</th><th scope="col">Kazakh</th><th scope="col">Russian</th></tr></thead>
-              <tbody>{glossary.map((g) => <tr key={g.en}><td style={{ fontWeight: 600 }}>{g.en}</td><td>{g.kz}</td><td>{g.ru}</td></tr>)}</tbody>
+              <tbody>{samples.map((g) => <tr key={g.en}><td style={{ fontWeight: 600 }}>{g.en}</td><td>{g.kz}</td><td>{g.ru}</td></tr>)}</tbody>
             </table>
           </div>
         </div>
