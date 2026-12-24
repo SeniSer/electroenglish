@@ -7,7 +7,7 @@ import { PLACEMENT_RULES, placementQuestions, placementTasks } from '../src/data
 // its products. Without GEMINI_API_KEY, or when Gemini fails, the test is
 // scored from the multiple-choice part alone, so nobody is left waiting.
 // Flash-Lite answers in a few seconds; on the free tier Flash often took over 25 s.
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean).filter(Boolean)
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean)
 const AI_TIMEOUT_MS = 25_000
 const MAX_ANSWER_CHARS = 1500
 
