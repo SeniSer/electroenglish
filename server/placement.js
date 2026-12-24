@@ -55,6 +55,7 @@ const askGemini = async (writing) => {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   const body = placementTasks.map((t) => `Task ${t.id}: ${t.prompt}\nAnswer ${t.id}:\n"""${(writing[t.id] || '').slice(0, MAX_ANSWER_CHARS)}"""`).join('\n\n')
   let lastError
+  const failed = []
   for (const model of MODELS) {
     const started = Date.now()
     try {
@@ -78,9 +79,10 @@ const askGemini = async (writing) => {
         score: Math.max(0, Math.min(4, byId[t.id].score)),
         feedback: String(byId[t.id].feedback || '').slice(0, 400),
       }]))
-      return { tasks, model, ms: Date.now() - started }
+      return { tasks, model, ms: Date.now() - started, failed }
     } catch (err) {
       lastError = err
+      failed.push({ model, ms: Date.now() - started, error: String(err.message || err).slice(0, 300) })
       console.error(`Gemini (${model}) could not grade the placement test after ${Date.now() - started} ms:`, err.message)
     }
   }
@@ -101,7 +103,7 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
     try {
       const out = await askGemini(writing)
       graded = out.tasks
-      checkedBy = { model: out.model, ms: out.ms }
+      checkedBy = { model: out.model, ms: out.ms, failed: out.failed }
     } catch { aiError = true }
   }
 
