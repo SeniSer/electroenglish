@@ -40,7 +40,7 @@ npm start
 
 `npm start` serves the built site and the API on port 8080 (set `PORT` to change it). Run it behind HTTPS and set `EE_SECURE=1` so the login cookie is sent only over HTTPS. `EE_DB` sets another path for the database file, and `TURSO_DATABASE_URL` with `TURSO_AUTH_TOKEN` use a Turso database instead.
 
-`GET /api/health` shows which database the site uses (a short fingerprint of its address), how many accounts it holds and the deployment id. If the fingerprint changes between deployments, each deployment has its own database and accounts will vanish. That happens when the Turso integration's "branch" deployment action is on for Production (Vercel: Storage, the Turso database, Settings). Keep it for Preview only.
+`GET /api/health` shows which database the site uses (a short fingerprint of its address), how many accounts it holds and the deployment id. If the fingerprint changes between deployments, each deployment has its own database and accounts will vanish. That happens when the Turso integration's "branch" deployment action is on for Production (Vercel: Storage, the Turso database, Settings). Keep it for Preview only; previews then get their own throwaway databases.
 
 ## Placement test for engineers
 
