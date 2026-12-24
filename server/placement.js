@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai'
+import { GoogleGenAI, ThinkingLevel } from '@google/genai'
 import { PLACEMENT_RULES, placementQuestions, placementTasks } from '../src/data/placement.js'
 
 // Writing answers are checked by Google's Gemini through its free tier.
@@ -55,7 +55,9 @@ const askGemini = async (writing) => {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   const body = placementTasks.map((t) => `Task ${t.id}: ${t.prompt}\nAnswer ${t.id}:\n"""${(writing[t.id] || '').slice(0, MAX_ANSWER_CHARS)}"""`).join('\n\n')
   let lastError
+  const failed = []
   for (const model of MODELS) {
+    const started = Date.now()
     try {
       const res = await ai.models.generateContent({
         model,
@@ -64,19 +66,24 @@ const askGemini = async (writing) => {
           systemInstruction: SYSTEM,
           responseMimeType: 'application/json',
           responseJsonSchema: SCHEMA,
+          // Short B1 answers need little reasoning; low thinking keeps the wait short.
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           abortSignal: AbortSignal.timeout(AI_TIMEOUT_MS),
         },
       })
       const parsed = JSON.parse(res.text || '{}')
       const byId = Object.fromEntries((parsed.tasks || []).map((t) => [t.id, t]))
       if (!placementTasks.every((t) => Number.isInteger(byId[t.id]?.score))) throw new Error('Gemini left out a task')
-      return Object.fromEntries(placementTasks.map((t) => [t.id, {
+      console.log(`Gemini (${model}) graded a placement test in ${Date.now() - started} ms`)
+      const tasks = Object.fromEntries(placementTasks.map((t) => [t.id, {
         score: Math.max(0, Math.min(4, byId[t.id].score)),
         feedback: String(byId[t.id].feedback || '').slice(0, 400),
       }]))
+      return { tasks, model, ms: Date.now() - started, failed }
     } catch (err) {
       lastError = err
-      console.error(`Gemini (${model}) could not grade the placement test:`, err.message)
+      failed.push({ model, ms: Date.now() - started, error: String(err.message || err).slice(0, 300) })
+      console.error(`Gemini (${model}) could not grade the placement test after ${Date.now() - started} ms:`, err.message)
     }
   }
   throw lastError
@@ -90,9 +97,14 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
   })
 
   let graded = null
+  let checkedBy = null
   let aiError = false
   if (useAi && aiConfigured()) {
-    try { graded = await askGemini(writing) } catch { aiError = true }
+    try {
+      const out = await askGemini(writing)
+      graded = out.tasks
+      checkedBy = { model: out.model, ms: out.ms, failed: out.failed }
+    } catch { aiError = true }
   }
 
   // Walk the modules in order; the first one not known is where to start.
@@ -114,6 +126,7 @@ export const scorePlacement = async ({ answers, writing }, { useAi }) => {
     reason: graded ? null : !aiConfigured() ? 'not-configured' : aiError ? 'ai-error' : 'daily-limit',
     modules,
     writing: graded,
+    checkedBy,
     date: Date.now(),
   }
 }
