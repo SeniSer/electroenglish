@@ -77,7 +77,7 @@ a:hover { color: var(--blue-dark); text-decoration-thickness: 2px; }
 @media (max-width: 1180px) {
   .btn.menu-toggle { display: inline-flex; margin-left: auto; }
   .nav, .account { display: none; width: 100%; }
-  .site-header.open .nav { display: flex; flex-direction: column; padding: 8px 0; }
+  .site-header.open .nav { display: flex; flex: 1 0 100%; flex-direction: column; padding: 8px 0; }
   .site-header.open .account { display: flex; padding: 0 0 16px; }
 }
 
