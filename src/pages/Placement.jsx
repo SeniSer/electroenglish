@@ -148,7 +148,7 @@ const PlacementResult = ({ result, attemptsLeft, onRetake }) => {
   const start = getModule(result.start)
   return (
     <>
-      <section className="band ink" style={{ padding: '26px 28px', borderRadius: 'var(--radius)' }}>
+      <section className="band ink fade-up" style={{ padding: '26px 28px', borderRadius: 'var(--radius)' }}>
         <p className="small" style={{ color: '#C9CEF0', marginBottom: 6 }}>Your result, {new Date(result.date).toLocaleDateString()}</p>
         <div className="row between">
           <h2 style={{ fontSize: 26 }}>Start with Module {start.n}: {start.title}</h2>

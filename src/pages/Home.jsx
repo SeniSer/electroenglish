@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import { Reveal } from '../components/Motion.jsx'
 import { Rail } from '../components/Rail.jsx'
 import { useStore } from '../store.jsx'
 import { getModule, moduleStatus, modules, weeksOf } from '../lib/course.js'
@@ -17,7 +18,7 @@ export const Home = () => {
     <>
       {params.get('deleted') && <div className="wrap" style={{ paddingTop: 20 }}><p className="success" role="status">Your account and all its progress have been deleted.</p></div>}
       <section className="band lilac">
-        <div className="wrap section">
+        <div className="wrap section rise-in">
           <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>
           <div className="split">
             <div className="main stack" style={{ '--gap': '24px', flexBasis: 420 }}>
@@ -46,7 +47,7 @@ export const Home = () => {
       </section>
 
       <section className="band white">
-        <div className="wrap section">
+        <Reveal className="wrap section">
           <h2 style={{ marginBottom: 12 }}>How to work through a module</h2>
           <p className="lead" style={{ marginBottom: 36 }}>About 15 hours over two weeks: 4.5 with the coursebook, 5.5 with the guide and 5 on this site. Four or five sessions of 60–90 minutes a week work better than one long one.</p>
           <ol className="cols" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
@@ -62,11 +63,11 @@ export const Home = () => {
               </li>
             ))}
           </ol>
-        </div>
+        </Reveal>
       </section>
 
       <section className="band">
-        <div className="wrap section split">
+        <Reveal className="wrap section split">
           <div className="main">
             <p className="small muted" style={{ marginBottom: 10 }}>Module 6 listening: {m6.listening.title}</p>
             <blockquote style={{ margin: 0, font: '600 clamp(22px, 3vw, 32px)/1.25 var(--display)', maxWidth: '28ch', textWrap: 'balance' }}>“{quote}”</blockquote>
@@ -76,11 +77,11 @@ export const Home = () => {
             <p>Every module has a video lesson, a listening text written for the course with its transcript, and a speaking task you record and compare with a model. Everything is open without an account.</p>
             <Link className="btn line" to="/modules/6">Listen in Module 6</Link>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section className="band white">
-        <div className="wrap section split">
+        <Reveal className="wrap section split">
           <div className="side stack" style={{ flexBasis: 340 }}>
             <h2>A glossary in three languages</h2>
             <p>{content.glossary.length} terms in English, Kazakh and Russian. Search in any language, filter by module or letter, and save words to your flashcards.</p>
@@ -92,11 +93,11 @@ export const Home = () => {
               <tbody>{glossary.map((g) => <tr key={g.en}><td style={{ fontWeight: 600 }}>{g.en}</td><td>{g.kz}</td><td>{g.ru}</td></tr>)}</tbody>
             </table>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section className="band">
-        <div className="wrap section">
+        <Reveal className="wrap section">
           <h2 style={{ marginBottom: 28 }}>More than the modules</h2>
           <dl className="cols" style={{ margin: 0 }}>
             {[
@@ -111,11 +112,11 @@ export const Home = () => {
               </div>
             ))}
           </dl>
-        </div>
+        </Reveal>
       </section>
 
       <section className="band white">
-        <div className="wrap section">
+        <Reveal className="wrap section">
           <h2 style={{ marginBottom: 10 }}>Sixteen weeks, if you follow the plan</h2>
           <p className="lead" style={{ marginBottom: 24 }}>About 120 academic hours, 4 credits. If you have less time, go slower, but keep the order: each module uses the words and grammar of the ones before.</p>
           <div className="table-box">
@@ -126,17 +127,17 @@ export const Home = () => {
               ))}</tbody>
             </table>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section className="band ink">
-        <div className="wrap section split" style={{ alignItems: 'center' }}>
+        <Reveal className="wrap section split" style={{ alignItems: 'center' }}>
           <div className="main stack">
             <h2>Not sure the course is your level?</h2>
             <p style={{ maxWidth: '60ch', fontSize: 18 }}>B1 does not mean perfect English. It means a colleague or a client understands you, even if you make some mistakes and sometimes check a word. Rate eight short statements and see if the course fits.</p>
           </div>
           <div className="side"><Link className="btn on-dark" to="/start">Check my level</Link></div>
-        </div>
+        </Reveal>
       </section>
 
     </>

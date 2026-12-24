@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Blocks } from '../components/Blocks.jsx'
 import { GapExercise } from '../components/GapExercise.jsx'
@@ -200,10 +201,17 @@ export const Module = () => {
   const m = getModule(n)
   const [params, setParams] = useSearchParams()
   const { data } = useStore()
+  const [slide, setSlide] = useState('')
   if (!m) return <NotFound />
   const tab = PANES[params.get('tab')] ? params.get('tab') : 'overview'
   const Pane = PANES[tab]
   const test = data.tests[m.n]
+  // The pane slides in from the side of the tab that was chosen.
+  const openTab = (id) => {
+    const place = (t) => TABS.findIndex(([x]) => x === t)
+    if (id !== tab) setSlide(place(id) > place(tab) ? 'slide-next' : 'slide-back')
+    setParams({ tab: id }, { replace: true })
+  }
   return (
     <>
       <section className="band lilac">
@@ -223,12 +231,12 @@ export const Module = () => {
           </div>
           <div className="tabs" role="tablist" aria-label="Parts of the module" style={{ marginTop: 28, borderBottom: 0 }}>
             {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls="pane" onClick={() => setParams({ tab: id }, { replace: true })}>{label}</button>
+              <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls="pane" onClick={() => openTab(id)}>{label}</button>
             ))}
           </div>
         </div>
       </section>
-      <div className="wrap section" id="pane" role="tabpanel"><Pane m={m} /></div>
+      <div className="wrap section" id="pane" role="tabpanel"><div key={tab} className={slide}><Pane m={m} /></div></div>
       <div className="wrap" style={{ paddingBottom: 56 }}>
         <div className="row between" style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
           {m.n > 1 ? <Link to={`/modules/${m.n - 1}`}>Module {m.n - 1}</Link> : <span />}

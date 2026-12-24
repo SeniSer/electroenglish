@@ -30,8 +30,10 @@ const ReferencePage = ({ base, title, lead, group, extra }) => {
           </ul>
         </nav>
         <article className="main stack" style={{ '--gap': '18px', maxWidth: 820 }}>
-          <h2>{strip(sec.title)}</h2>
-          <Blocks blocks={sec.blocks} />
+          <div key={index} className="stack fade-up" style={{ '--gap': '18px' }}>
+            <h2>{strip(sec.title)}</h2>
+            <Blocks blocks={sec.blocks} />
+          </div>
           {extra}
         </article>
       </div>

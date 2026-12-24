@@ -88,7 +88,6 @@ a:hover { color: var(--blue-dark); text-decoration-thickness: 2px; }
   padding: 12px 22px; min-height: 48px;
   color: var(--white); background: var(--blue);
   border: 1px solid var(--blue); border-radius: var(--radius-s);
-  transition: background-color .15s, border-color .15s, color .15s;
 }
 .btn:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: var(--white); text-decoration: none; }
 .btn.line { background: var(--white); color: var(--blue); border-color: var(--line-strong); }
@@ -213,6 +212,61 @@ details.fold + details.fold { margin-top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .loading { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
 
+/*
+  Motion. Short and small, because people read here for a long time: nothing
+  loops, nothing moves by itself, and text is never covered while it moves.
+  Everything sits inside the no-preference query, so readers who turn
+  animations off in their system see the finished page at once.
+*/
+:root { --ease: cubic-bezier(.2, 0, 0, 1); }
+#main { overflow-x: clip; } /* slides from the side must not add a scrollbar */
+.page.leaving { pointer-events: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Page change: the old page fades out, the new one fades in */
+  .page.leaving { animation: page-out .14s ease-in forwards; }
+  .page.entering { animation: page-in .3s ease-out backwards; }
+
+  /* Parts that appear: one after another, from below, or from the side */
+  .rise-in > * { animation: fade-up .5s var(--ease) backwards; }
+  .rise-in > :nth-child(2) { animation-delay: .08s; }
+  .rise-in > :nth-child(n + 3) { animation-delay: .16s; }
+  .fade-up, .success, .error { animation: fade-up .3s var(--ease) backwards; }
+  .slide-next { animation: slide-next .32s var(--ease) backwards; }
+  .slide-back { animation: slide-back .32s var(--ease) backwards; }
+  .site-header.open .nav, .site-header.open .account { animation: menu-in .22s var(--ease) backwards; }
+
+  /* Home page sections, when scrolled to */
+  .reveal, .reveal .cols > * { transition: opacity .55s var(--ease), translate .55s var(--ease); }
+  .reveal .cols > :nth-child(2) { transition-delay: .08s; }
+  .reveal .cols > :nth-child(3) { transition-delay: .16s; }
+  .reveal .cols > :nth-child(4) { transition-delay: .24s; }
+  .reveal.waiting, .reveal.waiting .cols > * { opacity: 0; translate: 0 20px; }
+
+  /* Controls */
+  .btn { transition: background-color .15s, border-color .15s, color .15s, scale .15s var(--ease); }
+  .chip, .rate button, .option { transition: background-color .15s, border-color .15s, color .15s, scale .15s var(--ease); }
+  .btn:active:not([disabled]), .chip:active:not([disabled]), .rate button:active { scale: .96; }
+  .nav a, .tabs button { transition: color .15s, border-color .2s; }
+  .step { transition: background-color .3s; }
+
+  /* Folded texts slide open and closed (browsers without support just open them) */
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+    details.fold { interpolate-size: allow-keywords; }
+    details.fold::details-content {
+      height: 0; opacity: 0; overflow: clip;
+      transition: height .3s var(--ease), opacity .3s var(--ease), content-visibility .3s allow-discrete;
+    }
+    details.fold[open]::details-content { height: auto; opacity: 1; }
+  }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes fade-up { from { opacity: 0; translate: 0 12px; } }
+@keyframes slide-next { from { opacity: 0; translate: 28px 0; } }
+@keyframes slide-back { from { opacity: 0; translate: -28px 0; } }
+@keyframes menu-in { from { opacity: 0; translate: 0 -8px; } }
+
 @media (max-width: 640px) {
   body { font-size: 17px; }
   .section { padding-top: 44px; padding-bottom: 48px; }
@@ -220,7 +274,7 @@ details.fold + details.fold { margin-top: 12px; }
   .lead { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media print {
   .site-header, .site-footer, .no-print { display: none !important; }

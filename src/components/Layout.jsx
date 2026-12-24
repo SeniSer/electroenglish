@@ -22,7 +22,7 @@ const Header = () => {
   const { user, logout } = useStore()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { setOpen(false) }, [pathname])
   return (
     <header className={`site-header${open ? ' open' : ''}`}>
       <div className="wrap">

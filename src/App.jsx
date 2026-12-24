@@ -1,5 +1,6 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route } from 'react-router-dom'
 import { Layout } from './components/Layout.jsx'
+import { PageRoutes } from './components/Motion.jsx'
 import { Home } from './pages/Home.jsx'
 import { Start } from './pages/Start.jsx'
 import { Login, Register } from './pages/Auth.jsx'
@@ -15,7 +16,7 @@ import { Placement } from './pages/Placement.jsx'
 
 export const App = () => (
   <Layout>
-    <Routes>
+    <PageRoutes>
       <Route path="/" element={<Home />} />
       <Route path="/start" element={<Start />} />
       <Route path="/register" element={<Register />} />
@@ -33,6 +34,6 @@ export const App = () => (
       <Route path="/progress" element={<Progress />} />
       <Route path="/placement" element={<Placement />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+    </PageRoutes>
   </Layout>
 )

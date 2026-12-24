@@ -43,8 +43,8 @@ export const Words = () => {
       {card ? (
         <div className="panel">
           <div className="card-flip" aria-live="polite">
-            <p style={{ font: '600 clamp(24px, 4vw, 34px)/1.2 var(--display)' }}>{card.en}</p>
-            {flipped && <p style={{ fontSize: 22 }}>{plain(card[lang])}</p>}
+            <p key={seen} className={seen ? 'slide-next' : undefined} style={{ font: '600 clamp(24px, 4vw, 34px)/1.2 var(--display)' }}>{card.en}</p>
+            {flipped && <p className="fade-up" style={{ fontSize: 22 }}>{plain(card[lang])}</p>}
           </div>
           <div className="row" style={{ justifyContent: 'center', gap: 14 }}>
             {!flipped

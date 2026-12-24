@@ -19,7 +19,7 @@ export const GapExercise = ({ items, onScore }) => {
                 <option value="">Choose…</option>
                 {it.options.map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
-              {checked && <p style={{ marginTop: 6, fontSize: 15, color: ok ? 'var(--ok)' : 'var(--bad)' }}>{ok ? 'Correct' : `Not quite. Answer: ${it.answer}`}</p>}
+              {checked && <p className="fade-up" style={{ marginTop: 6, fontSize: 15, color: ok ? 'var(--ok)' : 'var(--bad)' }}>{ok ? 'Correct' : `Not quite. Answer: ${it.answer}`}</p>}
             </li>
           )
         })}
