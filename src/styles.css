@@ -182,6 +182,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--deep); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+/* Listening transcript: a time button and the line it starts */
+.transcript { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.transcript li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: baseline; }
+.transcript p { margin: 0; }
+.transcript b { color: var(--violet); font-weight: 600; }
+.transcript button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 16px; color: var(--blue); text-align: left; text-decoration: underline; cursor: pointer; font-variant-numeric: tabular-nums; }
+
 /* Layout helpers */
 .split { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
 .split > .main { flex: 999 1 560px; min-width: 0; }

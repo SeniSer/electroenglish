@@ -10,6 +10,7 @@ import content from '../data/content.json'
 import { NotFound } from './NotFound.jsx'
 import { YouTube } from '../components/YouTube.jsx'
 import { videos } from '../data/videos.js'
+import { Listening } from '../components/Listening.jsx'
 
 const TABS = [
   ['overview', 'Goals and words'],
@@ -89,36 +90,18 @@ const Coursebook = ({ m }) => {
   )
 }
 
-const Video = ({ m }) => (
-  <div className="stack" style={{ '--gap': '20px', maxWidth: 860 }}>
-    <h2>Video lesson: {m.title}</h2>
-    <YouTube id={videos[m.n].id} title={`Video lesson for Module ${m.n}: ${m.title}`} />
-    <p>Watch the whole video once without stopping. Then watch it again with English subtitles and write down five new words. Then practise the module words with the <Link to={`/modules/${m.n}/words`}>flashcards</Link>.</p>
-  </div>
-)
-
-const Listening = ({ m }) => (
-  <div className="stack" style={{ '--gap': '20px', maxWidth: 820 }}>
-    <h2>{m.listening.title}</h2>
-    <div className="figure-slot">
-      <p style={{ margin: '0 auto' }}>The audio recording of this text will be added here. Until then, read the transcript aloud.</p>
+const Video = ({ m }) => {
+  const v = videos[m.n]
+  return (
+    <div className="stack" style={{ '--gap': '20px', maxWidth: 860 }}>
+      <h2>Video lesson: {v.title}</h2>
+      <p>{v.why}</p>
+      <YouTube id={v.id} title={`Video lesson for Module ${m.n}: ${v.title}`} />
+      <p className="small muted">Video by {v.channel}, {v.length}. <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer">Watch on YouTube</a></p>
+      <p>Watch the whole video once without stopping. Then watch it again with English subtitles and write down five new words. Then practise the module words with the <Link to={`/modules/${m.n}/words`}>flashcards</Link>.</p>
     </div>
-    <p>Listen once for the main idea. Listen again and note the key words. Then open the transcript and listen a third time while you read.</p>
-    <details className="fold">
-      <summary>Transcript</summary>
-      <div>
-        <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(90px, max-content) 1fr', gap: '8px 16px', margin: 0 }}>
-          {m.listening.lines.map((l, i) => (
-            <div key={i} style={{ display: 'contents' }}>
-              <dt style={{ fontWeight: 600, color: 'var(--violet)' }}>{l.who}</dt>
-              <dd style={{ margin: 0 }}>{l.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </details>
-  </div>
-)
+  )
+}
 
 const Grammar = ({ m }) => {
   const { update } = useStore()
