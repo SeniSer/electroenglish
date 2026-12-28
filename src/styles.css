@@ -65,22 +65,41 @@ a:hover { color: var(--blue-dark); text-decoration-thickness: 2px; }
 
 /* Header */
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 68px; padding-top: 12px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 20px var(--display); }
+/* Logo, all eight links and the account share one row, so the header may be wider than the page text. */
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 68px; max-width: 1440px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; flex: none; color: var(--ink); text-decoration: none; font: 600 20px var(--display); white-space: nowrap; }
 .brand b { color: var(--violet); font-weight: 600; }
-/* The menu has its own row under the brand: eight links do not fit beside it. */
-.nav { display: flex; gap: 4px 22px; order: 1; flex: 1 0 100%; padding-bottom: 10px; }
+.nav { display: flex; gap: clamp(12px, 5vw - 54px, 22px); }
 .nav a { color: var(--ink); text-decoration: none; font-size: 16px; white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--blue); }
 .nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
-.account { display: flex; gap: 12px; align-items: center; }
+.account { display: flex; gap: 12px; align-items: center; flex: none; white-space: nowrap; font-size: 16px; }
 .btn.menu-toggle { display: none; }
-@media (max-width: 1020px) {
-  .site-header .wrap { padding-top: 0; column-gap: 12px; }
+/* Laptops: slightly smaller type keeps the row on one line */
+@media (max-width: 1420px) {
+  .site-header .wrap { column-gap: 16px; }
+  .brand { font-size: 18px; gap: 8px; }
+  .nav a, .account { font-size: 15px; }
+  .account .btn.small { font-size: 15px; padding: 8px 12px; }
+}
+@media (min-width: 1101px) {
+  .account > span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+}
+/* Small laptops: the logo stands alone, its name stays for screen readers */
+@media (min-width: 1101px) and (max-width: 1270px) {
+  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 1100px) {
+  .site-header .wrap { flex-wrap: wrap; column-gap: 12px; }
   .btn.menu-toggle { display: inline-flex; margin-left: auto; }
   .nav, .account { display: none; width: 100%; }
+  .nav a, .account, .account .btn.small { font-size: 16px; }
   .site-header.open .nav { display: flex; order: 0; flex-direction: column; padding: 8px 0; }
   .site-header.open .account { display: flex; padding: 0 0 16px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 16px; }
+  .btn.small.menu-toggle { padding: 8px 12px; }
 }
 
 /* A learner's picture, or the first letter of their name */
