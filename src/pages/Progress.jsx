@@ -1,22 +1,17 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ModuleCircuit } from '../components/ModuleCircuit.jsx'
 import { Rating, canDoStatements } from './Start.jsx'
 import { useStore } from '../store.jsx'
-import { modules, moduleStatus, PASS_MARK, skippedByPlacement, unitsOf, weeksOf } from '../lib/course.js'
+import { currentModule, hoursLogged, modules, moduleStatus, PASS_MARK, skippedByPlacement, unitsOf, weeksOf } from '../lib/course.js'
 
-const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0)
-const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1)
+const fmt = (v) => v.toFixed(1)
 
 export const Progress = () => {
   const { data, update, user } = useStore()
-  const current = modules.find((m) => moduleStatus(data, m.n) !== 'done') || modules[7]
+  const current = currentModule(data)
   const unitsDone = unitsOf(current).filter((_, i) => data.units[`${current.n}-${i}`]).length
   const passed = modules.filter((m) => moduleStatus(data, m.n) === 'done').length
-  const totals = modules.reduce((t, m) => {
-    const l = data.log[m.n] || {}
-    return { c: t.c + num(l.c), g: t.g + num(l.g), w: t.w + num(l.w) }
-  }, { c: 0, g: 0, w: 0 })
+  const totals = hoursLogged(data)
   const hours = totals.c + totals.g + totals.w
   const setLog = (n, k, v) => update('log', n, { ...(data.log[n] || {}), [k]: v })
 
@@ -137,7 +132,6 @@ export const Progress = () => {
         </div>
       </section>
 
-      {user && <Account />}
     </div>
   )
 }
@@ -151,48 +145,4 @@ export const SaveStatus = () => {
     : saveState === 'error' ? 'Not saved yet. Trying again…'
     : savedAt ? `All changes saved to your account at ${timeOf(savedAt)}.` : 'Everything here is saved to your account.'
   return <p className={`small ${saveState === 'error' ? 'error' : 'muted'}`} role="status">{text}</p>
-}
-
-const Account = () => {
-  const { user, deleteAccount } = useStore()
-  const nav = useNavigate()
-  const [open, setOpen] = useState(false)
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!password) return setError('Write your password to confirm.')
-    setBusy(true)
-    try {
-      await deleteAccount(password)
-      nav('/?deleted=1')
-    } catch (err) {
-      setError(err.message)
-      setBusy(false)
-    }
-  }
-  return (
-    <section className="stack no-print" style={{ '--gap': '14px', marginTop: 56 }}>
-      <h2>Your account</h2>
-      <p>{user.name}, {user.email}. {user.role === 'engineer' ? 'Practising engineer' : 'Student'}{user.affiliation ? `, ${user.affiliation}` : ''}.</p>
-      {!open
-        ? <p><button type="button" className="btn line small" onClick={() => setOpen(true)}>Delete my account</button></p>
-        : (
-          <form className="panel stack" style={{ '--gap': '14px', maxWidth: 560, borderColor: 'var(--bad)' }} onSubmit={submit} noValidate>
-            <h3>Delete your account?</h3>
-            <p>This removes your account and all your progress from the database: test results, ratings, flashcards, drafts and study hours. It cannot be undone.</p>
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label htmlFor="del-pass">Your password</label>
-              <input id="del-pass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            {error && <p className="error" role="alert">{error}</p>}
-            <div className="row">
-              <button type="submit" className="btn danger" disabled={busy}>{busy ? 'Deleting…' : 'Delete my account'}</button>
-              <button type="button" className="btn line" onClick={() => { setOpen(false); setPassword(''); setError('') }}>Keep my account</button>
-            </div>
-          </form>
-        )}
-    </section>
-  )
 }

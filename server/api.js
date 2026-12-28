@@ -10,6 +10,11 @@ api.use(express.json({ limit: '1mb' }))
 const ROLES = ['student', 'engineer']
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_DATA = 500_000
+const MAX_PICTURE = 150_000
+
+// The site always sends a small JPEG (src/lib/picture.js). Anything else, such
+// as an SVG with a script in it, is refused. "/9j/" is how a JPEG starts in base64.
+const isPicture = (v) => typeof v === 'string' && v.length <= MAX_PICTURE && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v)
 
 const loadProgress = async (userId) => {
   const row = await one('SELECT data FROM progress WHERE user_id = ?', [userId])
@@ -21,8 +26,11 @@ const saveProgress = (userId, data) => query(`
   ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [userId, JSON.stringify(data)])
 
 const userById = async (id) => {
-  const u = await one('SELECT id, email, name, role, affiliation FROM users WHERE id = ?', [id])
-  return u && { id: Number(u.id), email: u.email, name: u.name, role: u.role, affiliation: u.affiliation }
+  const u = await one(`
+    SELECT u.id, u.email, u.name, u.role, u.affiliation, p.image
+    FROM users u LEFT JOIN pictures p ON p.user_id = u.id
+    WHERE u.id = ?`, [id])
+  return u && { id: Number(u.id), email: u.email, name: u.name, role: u.role, affiliation: u.affiliation, picture: u.image }
 }
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -99,7 +107,7 @@ api.get('/health', async (req, res) => {
 api.get('/me', async (req, res) => {
   const user = await currentUser(req)
   if (!user) return res.json({ user: null })
-  res.json({ user, data: await loadProgress(user.id) })
+  res.json({ user: await userById(user.id), data: await loadProgress(user.id) })
 })
 
 api.put('/progress', requireUser, async (req, res) => {
@@ -111,10 +119,17 @@ api.put('/progress', requireUser, async (req, res) => {
 })
 
 api.patch('/me', requireUser, async (req, res) => {
-  const { name, affiliation } = req.body || {}
+  const { name, affiliation, role, picture } = req.body || {}
   if (name !== undefined && !String(name).trim()) return res.status(400).json({ error: 'Write your name.' })
-  await query('UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation) WHERE id = ?',
-    [name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), req.user.id])
+  if (role !== undefined && !ROLES.includes(role)) return res.status(400).json({ error: 'Choose student or practising engineer.' })
+  if (picture !== undefined && picture !== null && !isPicture(picture)) return res.status(400).json({ error: 'This picture cannot be used. Choose another one.' })
+  const changes = [
+    ['UPDATE users SET name = COALESCE(?, name), affiliation = COALESCE(?, affiliation), role = COALESCE(?, role) WHERE id = ?',
+      [name === undefined ? null : String(name).trim().slice(0, 120), affiliation === undefined ? null : String(affiliation).trim().slice(0, 160), role ?? null, req.user.id]],
+  ]
+  if (picture === null) changes.push(['DELETE FROM pictures WHERE user_id = ?', [req.user.id]])
+  else if (picture) changes.push(['INSERT INTO pictures (user_id, image) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET image = excluded.image', [req.user.id, picture]])
+  await queryAll(changes)
   res.json({ user: await userById(req.user.id) })
 })
 
@@ -167,6 +182,7 @@ api.delete('/me', requireUser, async (req, res) => {
   }
   await queryAll([
     ['DELETE FROM placement_attempts WHERE user_id = ?', [req.user.id]],
+    ['DELETE FROM pictures WHERE user_id = ?', [req.user.id]],
     ['DELETE FROM progress WHERE user_id = ?', [req.user.id]],
     ['DELETE FROM sessions WHERE user_id = ?', [req.user.id]],
     ['DELETE FROM users WHERE id = ?', [req.user.id]],
