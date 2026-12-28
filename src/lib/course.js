@@ -6,6 +6,12 @@ export const getModule = (n) => modules.find((m) => m.n === Number(n))
 // "Book 2, Unit 4 Diagrams; Book 2, Unit 8 ..." -> ['Book 2, Unit 4 Diagrams', ...]
 export const unitsOf = (m) => m.units.split(';').map((s) => s.trim()).filter(Boolean)
 
+// One-word names for the places where a full title does not fit.
+export const shortTitles = {
+  1: 'Profession', 2: 'Safety', 3: 'Circuits', 4: 'Testing',
+  5: 'Generation', 6: 'Networks', 7: 'Maintenance', 8: 'Automation',
+}
+
 export const PASS_MARK = 70
 
 // The two weeks of the 16-week plan that belong to a module.

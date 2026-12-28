@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Feeder } from '../components/ModuleCircuit.jsx'
 import { useStore } from '../store.jsx'
-import { getModule, PASS_MARK } from '../lib/course.js'
+import { getModule, moduleStatus, PASS_MARK } from '../lib/course.js'
 import { buildTest } from '../lib/tests.js'
 import { NotFound } from './NotFound.jsx'
 
@@ -15,6 +16,7 @@ export const Test = () => {
   const [i, setI] = useState(0)
   const [picks, setPicks] = useState([])
   const [done, setDone] = useState(false)
+  const [justClosed, setJustClosed] = useState(false)
   if (!m) return <NotFound />
 
   const cur = questions[i]
@@ -25,10 +27,12 @@ export const Test = () => {
 
   const finish = () => {
     const prev = data.tests[m.n]
+    setJustClosed(pct >= PASS_MARK && moduleStatus(data, m.n) !== 'done')
     update('tests', m.n, { best: Math.max(prev?.best ?? 0, pct), last: pct, attempts: (prev?.attempts ?? 0) + 1, date: Date.now() })
     setDone(true)
   }
   const restart = () => { setRound(round + 1); setI(0); setPicks([]); setDone(false) }
+  const closed = moduleStatus(data, m.n) === 'done'
   const wrong = questions.filter((q, k) => picks[k] !== undefined && picks[k] !== q.answer)
   const review = [...new Set(wrong.map((q) => q.review))]
 
@@ -87,6 +91,10 @@ export const Test = () => {
       {done && (
         <section className="panel stack rise-in" style={{ '--gap': '16px' }}>
           <p style={{ font: '600 56px/1 var(--display)', color: pct >= PASS_MARK ? 'var(--ink)' : 'var(--bad)' }}>{pct} %</p>
+          <div className="test-circuit">
+            <Feeder sideways closed={closed} closing={justClosed} />
+            <p>{closed ? `The Module ${m.n} circuit is closed.` : `The Module ${m.n} circuit is still open. It closes at ${PASS_MARK} %.`}</p>
+          </div>
           <p className="lead">{pct >= PASS_MARK ? 'Passed. Now rate your can-do statements again and fill in the progress log.' : `Below ${PASS_MARK} %. Go back to the parts below, then take the test again.`}</p>
           {review.length > 0 && <><h2 style={{ fontSize: 19 }}>Go back to</h2><ul style={{ margin: 0, paddingLeft: 20 }}>{review.map((r) => <li key={r}>{r}</li>)}</ul></>}
           <div className="row" style={{ gap: 16 }}>

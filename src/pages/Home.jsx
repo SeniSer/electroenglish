@@ -1,14 +1,14 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '../components/Motion.jsx'
-import { Rail } from '../components/Rail.jsx'
+import { ModuleCircuit } from '../components/ModuleCircuit.jsx'
 import { useStore } from '../store.jsx'
-import { getModule, moduleStatus, modules, weeksOf } from '../lib/course.js'
+import { getModule, modules, weeksOf } from '../lib/course.js'
 import { glossary } from '../lib/glossary.js'
 
 const sampleTerms = ['busbar', 'single-line diagram', 'power losses', 'dispatch centre', 'arc flash']
 
 export const Home = () => {
-  const { data, user } = useStore()
+  const { user } = useStore()
   const [params] = useSearchParams()
   const samples = sampleTerms.map((en) => glossary.find((g) => g.en.startsWith(en))).filter(Boolean)
   const m6 = getModule(6)
@@ -20,28 +20,17 @@ export const Home = () => {
       <section className="band lilac">
         <div className="wrap section rise-in">
           <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>
-          <div className="split">
-            <div className="main stack" style={{ '--gap': '24px', flexBasis: 420 }}>
-              <p className="lead">A free B1 course for students of electrical and power engineering and for engineers who use English at work. It goes with the coursebook “Career Paths: Electrical Engineering”, Books 2 and 3, and the self-study guide.</p>
-              <div className="row" style={{ gap: 16 }}>
-                <Link className="btn" to={user ? '/progress' : '/start'}>{user ? 'Continue my course' : 'Start here'}</Link>
-                <Link className="btn line" to="/modules/1">Open Module 1</Link>
-              </div>
+          <div className="stack" style={{ '--gap': '24px', marginBottom: 44 }}>
+            <p className="lead">A free B1 course for students of electrical and power engineering and for engineers who use English at work. It goes with the coursebook “Career Paths: Electrical Engineering”, Books 2 and 3, and the self-study guide.</p>
+            <div className="row" style={{ gap: 16 }}>
+              <Link className="btn" to={user ? '/progress' : '/start'}>{user ? 'Continue my course' : 'Start here'}</Link>
+              <Link className="btn line" to="/modules/1">Open Module 1</Link>
             </div>
-            <div className="side panel" style={{ flexBasis: 460 }}>
-              <h2 style={{ fontSize: 22, marginBottom: 6 }}>The eight modules</h2>
-              <p className="small muted" style={{ marginBottom: 20 }}>Two weeks each, 16 weeks in all. Each one ends with something you can use at work.</p>
-              <Rail items={modules.map((m) => ({
-                key: m.n,
-                status: moduleStatus(data, m.n),
-                children: (
-                  <Link to={`/modules/${m.n}`} style={{ color: 'var(--ink)', textDecoration: 'none', display: 'block' }}>
-                    <span style={{ fontWeight: 600 }}>{m.n}. {m.title}</span>
-                    <span className="small muted" style={{ display: 'block' }}>{m.outcome}</span>
-                  </Link>
-                ),
-              }))} />
-            </div>
+          </div>
+          <div className="panel">
+            <h2 style={{ fontSize: 22, marginBottom: 6 }}>The eight modules</h2>
+            <p className="small muted" style={{ marginBottom: 20 }}>Two weeks each, 16 weeks in all. Each one ends with something you can use at work.</p>
+            <ModuleCircuit />
           </div>
         </div>
       </section>
