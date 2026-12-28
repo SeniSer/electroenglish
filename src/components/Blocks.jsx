@@ -1,5 +1,12 @@
 import { SingleLineDiagram } from './SingleLineDiagram.jsx'
 
+// Web addresses in the guide's text, with or without https://.
+const ADDRESS = /((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:org|com|int|kz|edu|uk)(?:\/[\w/-]*)?)/i
+
+const withLinks = (text) => text.split(ADDRESS).map((part, i) => (
+  i % 2 ? <a key={i} href={part.startsWith('http') ? part : `https://${part}`} target="_blank" rel="noreferrer">{part}</a> : part
+))
+
 // Renders content blocks taken from the guide: paragraphs, lists, tables and boxed texts.
 const Box = ({ title, lines }) => (
   <div className="box">
@@ -28,7 +35,7 @@ export const Blocks = ({ blocks }) => (
   <div className="blocks">
     {blocks.map((b, i) => {
       if (b.t === 'p') return <p key={i}>{b.text}</p>
-      if (b.t === 'ul') return <ul key={i}>{b.items.map((it, j) => <li key={j}>{it}</li>)}</ul>
+      if (b.t === 'ul') return <ul key={i}>{b.items.map((it, j) => <li key={j}>{withLinks(it)}</li>)}</ul>
       if (b.t === 'table') return <Table key={i} {...b} />
       if (b.t === 'box') return <Box key={i} {...b} />
       if (b.t === 'caption') return <p key={i} className="caption">{b.text}</p>

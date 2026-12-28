@@ -9,6 +9,8 @@ const LINKS = [
   ['/grammar', 'Grammar'],
   ['/writing', 'Writing Lab'],
   ['/speaking', 'Speaking Studio'],
+  ['/progress', 'Self-Check and Progress'],
+  ['/resources', 'Resources'],
 ]
 
 export const Logo = () => (
@@ -28,7 +30,7 @@ const Header = () => {
       <div className="wrap">
         <Link to="/" className="brand"><Logo /> ElectroEnglish <b>B1</b></Link>
         <button type="button" className="btn small line menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Close menu' : 'Menu'}
+          {open ? 'Close' : 'Menu'}
         </button>
         <nav className="nav" aria-label="Main">
           {LINKS.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
@@ -36,8 +38,8 @@ const Header = () => {
         <div className="account">
           {user ? (
             <>
+              <span className="small muted">{user.name}</span>
               <button type="button" className="linkish" onClick={logout}>Log out</button>
-              <Link className="btn small" to="/progress">My progress</Link>
             </>
           ) : (
             <>
