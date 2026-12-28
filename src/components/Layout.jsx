@@ -13,10 +13,15 @@ const LINKS = [
   ['/resources', 'Resources'],
 ]
 
+/* The letter E as a circuit: a busbar with three branches, the middle one a resistor. Same drawing as public/favicon.svg. */
 export const Logo = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="8" fill="#EFEBFB" />
-    <path d="M8 16c2.7-6.5 5.3-6.5 8 0s5.3 6.5 8 0" fill="none" stroke="#3A52BE" strokeWidth="2.5" strokeLinecap="round" />
+  <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="7" fill="#27306F" />
+    <g fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8.5 7v18" strokeWidth="4" />
+      <path d="M9 7h14.5M9 25h14.5" />
+      <path d="M12.6 16h1l1.6-3.6 2.9 7.2 2.9-7.2 1.6 3.6h1.9" stroke="#F0BD57" />
+    </g>
   </svg>
 )
 
@@ -28,7 +33,7 @@ const Header = () => {
   return (
     <header className={`site-header${open ? ' open' : ''}`}>
       <div className="wrap">
-        <Link to="/" className="brand"><Logo /> ElectroEnglish <b>B1</b></Link>
+        <Link to="/" className="brand"><Logo /> <span>ElectroEnglish <b>B1</b></span></Link>
         <button type="button" className="btn small line menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Close' : 'Menu'}
         </button>
