@@ -30,7 +30,7 @@ const Header = () => {
       <div className="wrap">
         <Link to="/" className="brand"><Logo /> ElectroEnglish <b>B1</b></Link>
         <button type="button" className="btn small line menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Close menu' : 'Menu'}
+          {open ? 'Close' : 'Menu'}
         </button>
         <nav className="nav" aria-label="Main">
           {LINKS.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
