@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Rail } from '../components/Rail.jsx'
+import { ModuleCircuit } from '../components/ModuleCircuit.jsx'
 import { Rating, canDoStatements } from './Start.jsx'
 import { useStore } from '../store.jsx'
 import { modules, moduleStatus, PASS_MARK, skippedByPlacement, unitsOf, weeksOf } from '../lib/course.js'
@@ -50,25 +50,15 @@ export const Progress = () => {
               <h2>Modules and test results</h2>
               <p className="small muted">Pass mark: {PASS_MARK} %</p>
             </div>
-            <Rail items={modules.map((m) => {
+            <ModuleCircuit rows renderDetails={(m, st) => {
               const t = data.tests[m.n]
-              const st = moduleStatus(data, m.n)
-              return {
-                key: m.n, status: st,
-                children: (
-                  <div className="row between" style={{ alignItems: 'flex-start' }}>
-                    <div>
-                      <Link to={`/modules/${m.n}`} style={{ color: 'var(--ink)', fontWeight: 600 }}>{m.n}. {m.title}</Link>
-                      <p className="small muted">{skippedByPlacement(data, m.n) && !(t && t.best >= PASS_MARK) ? 'Done by the placement test' : t ? (t.best >= PASS_MARK ? `Test passed, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : 'Test below the pass mark') : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
-                    </div>
-                    <div className="row" style={{ gap: 14 }}>
-                      {t && t.best < PASS_MARK && <Link to={`/modules/${m.n}/test`} className="no-print">Retake</Link>}
-                      <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', minWidth: 52, textAlign: 'right', color: t && t.best < PASS_MARK ? 'var(--bad)' : 'var(--ink)' }}>{t ? `${t.best} %` : ''}</span>
-                    </div>
-                  </div>
-                ),
-              }
-            })} />
+              return (
+                <div className="row" style={{ gap: '0 14px' }}>
+                  <p className="status">{skippedByPlacement(data, m.n) && !(t && t.best >= PASS_MARK) ? 'Done by the placement test' : t ? (t.best >= PASS_MARK ? `Test passed with ${t.best} %, ${t.attempts} attempt${t.attempts > 1 ? 's' : ''}` : `Test below the pass mark: ${t.best} %`) : st === 'now' ? 'In progress' : `Weeks ${weeksOf(m.n)}`}</p>
+                  {t && t.best < PASS_MARK && <Link to={`/modules/${m.n}/test`} className="small retake no-print">Retake</Link>}
+                </div>
+              )
+            }} />
           </section>
 
           <section className="stack" style={{ '--gap': '12px' }}>
