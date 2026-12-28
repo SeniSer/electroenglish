@@ -30,6 +30,16 @@ export const moduleStatus = (data, n) => {
   return 'todo'
 }
 
+// The module to continue with: the first one that is not done.
+export const currentModule = (data) => modules.find((m) => moduleStatus(data, m.n) !== 'done') || modules.at(-1)
+
+// Study hours from the progress log: c coursebook, g guide, w website.
+const hoursIn = (value) => Number.parseFloat(value) || 0
+export const hoursLogged = (data) => modules.reduce((total, m) => {
+  const entry = data.log[m.n] || {}
+  return { c: total.c + hoursIn(entry.c), g: total.g + hoursIn(entry.g), w: total.w + hoursIn(entry.w) }
+}, { c: 0, g: 0, w: 0 })
+
 export const shuffle = (list) => {
   const a = list.slice()
   for (let i = a.length - 1; i > 0; i--) {

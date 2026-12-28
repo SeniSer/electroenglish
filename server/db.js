@@ -43,6 +43,11 @@ const SCHEMA = [
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  // Profile pictures: small JPEGs as data: URLs, made in the learner's browser.
+  `CREATE TABLE IF NOT EXISTS pictures (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    image   TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS placement_attempts (
     id         INTEGER PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

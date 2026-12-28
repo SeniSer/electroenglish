@@ -180,6 +180,12 @@ export const StoreProvider = ({ children }) => {
     load(null, readGuest())
   }, [load, pushNow])
 
+  // `changes` holds only the fields to change; `picture: null` removes the picture.
+  const updateProfile = useCallback(async (changes) => {
+    const res = await call('/me', { method: 'PATCH', body: changes })
+    setUser(res.user)
+  }, [])
+
   const deleteAccount = useCallback(async (password) => {
     clearTimeout(timer.current)
     pending.current = false
@@ -189,8 +195,8 @@ export const StoreProvider = ({ children }) => {
     load(null, emptyData())
   }, [load])
 
-  const value = useMemo(() => ({ user, data, ready, saveState, saveError, savedAt, update, register, login, logout, deleteAccount }),
-    [user, data, ready, saveState, saveError, savedAt, update, register, login, logout, deleteAccount])
+  const value = useMemo(() => ({ user, data, ready, saveState, saveError, savedAt, update, register, login, logout, updateProfile, deleteAccount }),
+    [user, data, ready, saveState, saveError, savedAt, update, register, login, logout, updateProfile, deleteAccount])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

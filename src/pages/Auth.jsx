@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store.jsx'
 
-const ROLES = [['student', 'A student'], ['engineer', 'A practising engineer']]
+export const ROLES = [['student', 'A student'], ['engineer', 'A practising engineer']]
 
 const PrivacyNote = () => (
   <p className="small muted" style={{ marginTop: 20, maxWidth: '52ch' }}>

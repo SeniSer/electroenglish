@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useStore } from '../store.jsx'
+import { Avatar } from './Avatar.jsx'
 
 const LINKS = [
   ['/start', 'Start here'],
@@ -21,7 +22,7 @@ export const Logo = () => (
 )
 
 const Header = () => {
-  const { user, logout } = useStore()
+  const { user } = useStore()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setOpen(false) }, [pathname])
@@ -37,10 +38,10 @@ const Header = () => {
         </nav>
         <div className="account">
           {user ? (
-            <>
-              <span className="small muted">{user.name}</span>
-              <button type="button" className="linkish" onClick={logout}>Log out</button>
-            </>
+            <NavLink to="/profile" className="profile-link" title="Your profile">
+              <Avatar user={user} />
+              <span className="profile-name"><span className="sr-only">Your profile: </span>{user.name}</span>
+            </NavLink>
           ) : (
             <>
               <Link to="/login">Log in</Link>

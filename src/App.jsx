@@ -11,6 +11,7 @@ import { Words } from './pages/Words.jsx'
 import { Glossary } from './pages/Glossary.jsx'
 import { Grammar, Learn, Resources, Speaking, Writing } from './pages/Reference.jsx'
 import { Progress } from './pages/Progress.jsx'
+import { Profile } from './pages/Profile.jsx'
 import { NotFound } from './pages/NotFound.jsx'
 import { Placement } from './pages/Placement.jsx'
 
@@ -32,6 +33,7 @@ export const App = () => (
       <Route path="/learn/:i?" element={<Learn />} />
       <Route path="/resources" element={<Resources />} />
       <Route path="/progress" element={<Progress />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="/placement" element={<Placement />} />
       <Route path="*" element={<NotFound />} />
     </PageRoutes>

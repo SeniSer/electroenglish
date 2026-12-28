@@ -54,7 +54,8 @@ The writing is checked by Google's Gemini API when `GEMINI_API_KEY` is set (Verc
 - A visitor can use everything without an account. Their work is kept in the browser and moves into the account when they register.
 - API: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`, `DELETE /api/me` (needs the password), `PUT /api/progress`.
 - Progress is saved to the database about half a second after each change, and again when the learner leaves the page. If a save fails, the site retries every 5 seconds and shows a warning.
-- A learner can delete their account on Self-Check and Progress. This removes the account, its sessions and all progress.
+- Each learner has a profile page (`/profile`): their progress, their name, role and affiliation, a profile picture, logging out and deleting the account. Deleting removes the account, its picture, its sessions and all progress.
+- Profile pictures are cut to a 320 px square in the browser (`src/lib/picture.js`) and kept in the database. Without one, a circle shows the first letter of the name.
 - To back up a local database, copy `data/electroenglish.db` while the server is stopped. Turso keeps its own backups.
 
 ## Content
