@@ -9,6 +9,8 @@ const LINKS = [
   ['/grammar', 'Grammar'],
   ['/writing', 'Writing Lab'],
   ['/speaking', 'Speaking Studio'],
+  ['/progress', 'Self-Check and Progress'],
+  ['/resources', 'Resources'],
 ]
 
 export const Logo = () => (
@@ -36,8 +38,8 @@ const Header = () => {
         <div className="account">
           {user ? (
             <>
+              <span className="small muted">{user.name}</span>
               <button type="button" className="linkish" onClick={logout}>Log out</button>
-              <Link className="btn small" to="/progress">My progress</Link>
             </>
           ) : (
             <>

@@ -65,19 +65,21 @@ a:hover { color: var(--blue-dark); text-decoration-thickness: 2px; }
 
 /* Header */
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
-.site-header .wrap { display: flex; align-items: center; gap: 12px 28px; min-height: 68px; flex-wrap: wrap; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 68px; padding-top: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 20px var(--display); }
 .brand b { color: var(--violet); font-weight: 600; }
-.nav { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; }
+/* The menu has its own row under the brand: eight links do not fit beside it. */
+.nav { display: flex; gap: 4px 22px; order: 1; flex: 1 0 100%; padding-bottom: 10px; }
 .nav a { color: var(--ink); text-decoration: none; font-size: 16px; white-space: nowrap; padding: 6px 0; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--blue); }
 .nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
 .account { display: flex; gap: 12px; align-items: center; }
 .btn.menu-toggle { display: none; }
-@media (max-width: 1180px) {
+@media (max-width: 1020px) {
+  .site-header .wrap { padding-top: 0; column-gap: 12px; }
   .btn.menu-toggle { display: inline-flex; margin-left: auto; }
   .nav, .account { display: none; width: 100%; }
-  .site-header.open .nav { display: flex; flex: 1 0 100%; flex-direction: column; padding: 8px 0; }
+  .site-header.open .nav { display: flex; order: 0; flex-direction: column; padding: 8px 0; }
   .site-header.open .account { display: flex; padding: 0 0 16px; }
 }
 

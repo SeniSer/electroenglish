@@ -24,7 +24,7 @@ export const Progress = () => {
     <div className="wrap section">
       <div className="row between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
         <div className="stack" style={{ '--gap': '8px' }}>
-          <h1>My progress</h1>
+          <h1>Self-Check and Progress</h1>
           <p className="lead">{user ? `${user.name}${user.affiliation ? `, ${user.affiliation}` : ''}. ` : ''}{passed} of 8 modules done, {fmt(hours)} hours in the log.</p>
           <SaveStatus />
         </div>
