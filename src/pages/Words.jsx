@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store.jsx'
 import { getModule, plain } from '../lib/course.js'
 import { deckOf } from '../lib/glossary.js'
+import { Says } from '../components/Engineer.jsx'
+import { guideOf } from '../data/crew.js'
 import { NotFound } from './NotFound.jsx'
 
 // Spaced repetition in five boxes: box 1 comes back the same day, box 5 after 16 days.
@@ -57,7 +59,9 @@ export const Words = () => {
       ) : (
         <div className="panel stack">
           <h2 style={{ fontSize: 22 }}>Nothing to repeat right now</h2>
-          <p>{seen ? `You went through ${seen} cards. ` : ''}Come back tomorrow: the words you know will return when it is time to repeat them.</p>
+          <Says who={guideOf(m.n)} pose={seen ? 'thumbs' : 'stand'} mood={seen ? 'happy' : 'smile'}>
+            <p>{seen ? `You went through ${seen} ${seen === 1 ? 'card' : 'cards'}. ` : ''}Come back tomorrow: the words you know will return when it is time to repeat them.</p>
+          </Says>
           <Link className="btn line" to={`/modules/${m.n}/test`}>Take the module test</Link>
         </div>
       )}

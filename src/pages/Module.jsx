@@ -8,6 +8,8 @@ import { useStore } from '../store.jsx'
 import { getModule, PASS_MARK, unitsOf, weeksOf } from '../lib/course.js'
 import { grammarPractice } from '../data/practice.js'
 import content from '../data/content.json'
+import { Engineer } from '../components/Engineer.jsx'
+import { guideOf } from '../data/crew.js'
 import { NotFound } from './NotFound.jsx'
 import { YouTube } from '../components/YouTube.jsx'
 import { videos } from '../data/videos.js'
@@ -114,7 +116,7 @@ const Grammar = ({ m }) => {
         <section className="stack" style={{ '--gap': '14px' }}>
           <h2>Practice: {practice.title}</h2>
           <p className="muted">{practice.rule}</p>
-          <GapExercise items={practice.items} onScore={(score, total) => update('exercises', `${m.n}-grammar`, { score, total, date: Date.now() })} />
+          <GapExercise guide={guideOf(m.n)} items={practice.items} onScore={(score, total) => update('exercises', `${m.n}-grammar`, { score, total, date: Date.now() })} />
         </section>
       )}
       <section className="stack" style={{ '--gap': '12px' }}>
@@ -223,7 +225,8 @@ export const Module = () => {
               {m.intro.slice(0, 1).map((p, i) => <p key={i} style={{ maxWidth: '68ch' }}>{p.text}</p>)}
               <p className="small">{unitsOf(m).join('; ')}<br />{m.time}. Result: {m.outcome.charAt(0).toLowerCase() + m.outcome.slice(1)}.</p>
             </div>
-            <div className="side panel stack" style={{ '--gap': '10px', flexGrow: 0, flexBasis: 280 }}>
+            <div className="side panel stack test-card" style={{ '--gap': '10px' }}>
+              <Engineer who={guideOf(m.n)} pose={test?.best >= PASS_MARK ? 'thumbs' : 'stand'} size={92} className="pop" />
               <p style={{ fontWeight: 600 }}>Module test</p>
               <p>{test ? <>Best result: <b style={{ color: test.best < PASS_MARK ? 'var(--bad)' : 'var(--ok)' }}>{test.best} %</b></> : `Aim for ${PASS_MARK} % or more.`}</p>
               <Link className="btn" to={`/modules/${m.n}/test`}>{test ? 'Take the test again' : 'Take the test'}</Link>

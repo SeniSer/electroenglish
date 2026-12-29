@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { Says } from './Engineer.jsx'
 
 // Choose-the-right-form exercise with feedback after checking.
-export const GapExercise = ({ items, onScore }) => {
+export const GapExercise = ({ items, onScore, guide = 'dana' }) => {
   const [answers, setAnswers] = useState({})
   const [checked, setChecked] = useState(false)
   const right = items.filter((it, i) => answers[i] === it.answer).length
@@ -26,8 +27,12 @@ export const GapExercise = ({ items, onScore }) => {
       </ol>
       <div className="row" style={{ gap: 18 }}>
         <button type="button" className="btn" onClick={check}>Check answers</button>
-        {checked && <p role="status" style={{ fontWeight: 600 }}>{right} of {items.length} correct{right === items.length ? '. Well done.' : '. Fix the red ones and check again.'}</p>}
       </div>
+      {checked && (
+        <Says who={guide} pose={right === items.length ? 'thumbs' : 'explain'} mood={right === items.length ? 'happy' : 'kind'} role="status">
+          <p style={{ fontWeight: 600 }}>{right} of {items.length} correct{right === items.length ? '. Well done.' : '. Fix the red ones and check again.'}</p>
+        </Says>
+      )}
     </div>
   )
 }

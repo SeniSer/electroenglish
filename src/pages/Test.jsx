@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Feeder } from '../components/ModuleCircuit.jsx'
+import { Engineer, Says } from '../components/Engineer.jsx'
+import { SwitchScene } from '../components/SwitchScene.jsx'
+import { answerLine, crew, crewIds, guideOf } from '../data/crew.js'
 import { useStore } from '../store.jsx'
-import { getModule, moduleStatus, PASS_MARK } from '../lib/course.js'
+import { getModule, modules, moduleStatus, PASS_MARK } from '../lib/course.js'
 import { buildTest } from '../lib/tests.js'
 import { NotFound } from './NotFound.jsx'
 
@@ -17,6 +19,13 @@ export const Test = () => {
   const [picks, setPicks] = useState([])
   const [done, setDone] = useState(false)
   const [justClosed, setJustClosed] = useState(false)
+  const result = useRef(null)
+  // Bring the result into view, so nobody misses the switch closing.
+  useEffect(() => {
+    if (!done) return
+    result.current.focus({ preventScroll: true })
+    result.current.scrollIntoView({ block: 'nearest' })
+  }, [done])
   if (!m) return <NotFound />
 
   const cur = questions[i]
@@ -24,15 +33,20 @@ export const Test = () => {
   const answered = pick !== undefined
   const right = picks.filter((p, k) => p === questions[k].answer).length
   const pct = Math.round((right / questions.length) * 100)
+  const passed = pct >= PASS_MARK
 
   const finish = () => {
     const prev = data.tests[m.n]
-    setJustClosed(pct >= PASS_MARK && moduleStatus(data, m.n) !== 'done')
+    setJustClosed(passed && moduleStatus(data, m.n) !== 'done')
     update('tests', m.n, { best: Math.max(prev?.best ?? 0, pct), last: pct, attempts: (prev?.attempts ?? 0) + 1, date: Date.now() })
     setDone(true)
   }
   const restart = () => { setRound(round + 1); setI(0); setPicks([]); setDone(false) }
   const closed = moduleStatus(data, m.n) === 'done'
+  const allClosed = modules.every((x) => moduleStatus(data, x.n) === 'done')
+  const guide = guideOf(m.n)
+  // Right answers in a row, up to this question
+  const streak = questions.slice(0, i + 1).reduce((run, q, k) => (picks[k] === q.answer ? run + 1 : 0), 0)
   const wrong = questions.filter((q, k) => picks[k] !== undefined && picks[k] !== q.answer)
   const review = [...new Set(wrong.map((q) => q.review))]
 
@@ -76,9 +90,10 @@ export const Test = () => {
             </div>
           </fieldset>
           {answered && (
-            <div role="status" className={pick === cur.answer ? 'success' : 'error'} style={{ marginTop: 20 }}>
-              <b>{pick === cur.answer ? 'Correct. ' : 'Not this time. '}</b>{cur.explain}
-            </div>
+            <Says who={guide} pose={pick === cur.answer ? 'thumbs' : 'explain'} mood={pick === cur.answer ? 'happy' : 'kind'} role="status" className={pick === cur.answer ? 'right' : 'wrong'} style={{ marginTop: 20 }}>
+              <p><b>{pick === cur.answer ? 'Correct. ' : 'Not this time. '}{answerLine(pick === cur.answer, i, streak)}</b></p>
+              <p>{cur.explain}</p>
+            </Says>
           )}
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 24 }}>
             <button type="button" className="btn" disabled={!answered} onClick={() => (i === questions.length - 1 ? finish() : setI(i + 1))}>
@@ -89,13 +104,19 @@ export const Test = () => {
       )}
 
       {done && (
-        <section className="panel stack rise-in" style={{ '--gap': '16px' }}>
-          <p style={{ font: '600 56px/1 var(--display)', color: pct >= PASS_MARK ? 'var(--ink)' : 'var(--bad)' }}>{pct} %</p>
-          <div className="test-circuit">
-            <Feeder sideways closed={closed} closing={justClosed} />
-            <p>{closed ? `The Module ${m.n} circuit is closed.` : `The Module ${m.n} circuit is still open. It closes at ${PASS_MARK} %.`}</p>
+        <section ref={result} tabIndex={-1} aria-label="Your result" className="panel stack result" style={{ '--gap': '16px' }}>
+          <SwitchScene who={guide} state={justClosed ? 'closing' : closed ? 'closed' : 'open'} cheering={passed} />
+          <div className="row" style={{ gap: '6px 20px' }}>
+            <p style={{ font: '600 56px/1 var(--display)', color: passed ? 'var(--ink)' : 'var(--bad)' }}>{pct} %</p>
+            <p style={{ flex: '1 1 260px' }}>{!closed ? `The Module ${m.n} circuit is still open. We close it together at ${PASS_MARK} %.` : justClosed ? `${crew[guide].name} closed the Module ${m.n} circuit. The town has light, thanks to you.` : `The Module ${m.n} circuit is closed.`}</p>
           </div>
-          <p className="lead">{pct >= PASS_MARK ? 'Passed. Now rate your can-do statements again and fill in the progress log.' : `Below ${PASS_MARK} %. Go back to the parts below, then take the test again.`}</p>
+          {justClosed && allClosed && (
+            <div className="whole-crew">
+              <div className="crew-row">{crewIds.map((who) => <Engineer key={who} who={who} pose="cheer" mood="happy" className="pop" />)}</div>
+              <p><b>All eight circuits are closed.</b> You have finished every module of the course.</p>
+            </div>
+          )}
+          <p className="lead">{passed ? 'Passed. Now rate your can-do statements again and fill in the progress log.' : `Below ${PASS_MARK} %. Go back to the parts below, then take the test again.`}</p>
           {review.length > 0 && <><h2 style={{ fontSize: 19 }}>Go back to</h2><ul style={{ margin: 0, paddingLeft: 20 }}>{review.map((r) => <li key={r}>{r}</li>)}</ul></>}
           <div className="row" style={{ gap: 16 }}>
             <button type="button" className="btn line" onClick={restart}>Take the test again</button>
