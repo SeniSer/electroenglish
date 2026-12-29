@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Says } from '../components/Engineer.jsx'
+import { guideOf } from '../data/crew.js'
 import { useStore } from '../store.jsx'
 import { getModule, modules } from '../lib/course.js'
 
@@ -156,6 +158,10 @@ const PlacementResult = ({ result, attemptsLeft, onRetake }) => {
         </div>
         {start.n > 1 && <p style={{ marginTop: 8 }}>Modules 1{start.n > 2 ? `–${start.n - 1}` : ''} are marked as done. They stay open if you want to watch the lessons or practise.</p>}
       </section>
+
+      <Says who={guideOf(start.n)} pose="thumbs" mood="happy" size={110}>
+        <p>Good work, that was a long test. I’ll be with you in Module {start.n}.</p>
+      </Says>
 
       {result.method === 'basic' && <p className="panel">{REASONS[result.reason] || REASONS['ai-error']}</p>}
 

@@ -1,14 +1,23 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '../components/Motion.jsx'
+import { Crew } from '../components/Crew.jsx'
+import { Engineer } from '../components/Engineer.jsx'
 import { ModuleCircuit } from '../components/ModuleCircuit.jsx'
 import { useStore } from '../store.jsx'
-import { getModule, modules, weeksOf } from '../lib/course.js'
+import { currentModule, getModule, modules, moduleStatus, weeksOf } from '../lib/course.js'
 import { glossary } from '../lib/glossary.js'
 
 const sampleTerms = ['busbar', 'single-line diagram', 'power losses', 'dispatch centre', 'arc flash']
 
+const greetingFor = (data) => {
+  const closed = modules.filter((m) => moduleStatus(data, m.n) === 'done').length
+  if (closed === modules.length) return 'All eight circuits are closed. The whole town has light. Thank you, colleague!'
+  if (closed) return `Welcome back! ${closed} of ${modules.length} circuits closed. Next is Module ${currentModule(data).n}.`
+  return 'Welcome to the team! Pass a module test, and one of us closes its circuit for you.'
+}
+
 export const Home = () => {
-  const { user } = useStore()
+  const { user, data } = useStore()
   const [params] = useSearchParams()
   const samples = sampleTerms.map((en) => glossary.find((g) => g.en.startsWith(en))).filter(Boolean)
   const m6 = getModule(6)
@@ -20,12 +29,15 @@ export const Home = () => {
       <section className="band lilac">
         <div className="wrap section rise-in">
           <h1 style={{ fontSize: 'clamp(27px, 5.2vw, 60px)', lineHeight: 1.02, maxWidth: '17em', marginBottom: 36 }}>Professional English for electrical engineers</h1>
-          <div className="stack" style={{ '--gap': '24px', marginBottom: 44 }}>
-            <p className="lead">A free B1 course for students of electrical and power engineering and for engineers who use English at work. It goes with the coursebook “Career Paths: Electrical Engineering”, Books 2 and 3, and the self-study guide.</p>
-            <div className="row" style={{ gap: 16 }}>
-              <Link className="btn" to={user ? '/progress' : '/start'}>{user ? 'Continue my course' : 'Start here'}</Link>
-              <Link className="btn line" to="/modules/1">Open Module 1</Link>
+          <div className="hero-row">
+            <div className="stack" style={{ '--gap': '24px' }}>
+              <p className="lead">A free B1 course for students of electrical and power engineering and for engineers who use English at work. It goes with the coursebook “Career Paths: Electrical Engineering”, Books 2 and 3, and the self-study guide.</p>
+              <div className="row" style={{ gap: 16 }}>
+                <Link className="btn" to={user ? '/progress' : '/start'}>{user ? 'Continue my course' : 'Start here'}</Link>
+                <Link className="btn line" to="/modules/1">Open Module 1</Link>
+              </div>
             </div>
+            <Crew greeting={greetingFor(data)} />
           </div>
           <div className="panel">
             <h2 style={{ fontSize: 22, marginBottom: 6 }}>The eight modules</h2>
@@ -57,7 +69,8 @@ export const Home = () => {
 
       <section className="band">
         <Reveal className="wrap section split">
-          <div className="main">
+          <Engineer who="aru" pose="explain" mood="kind" size={150} />
+          <div className="main" style={{ flexBasis: 420 }}>
             <p className="small muted" style={{ marginBottom: 10 }}>Module 6 listening: {m6.listening.title}</p>
             <blockquote style={{ margin: 0, font: '600 clamp(22px, 3vw, 32px)/1.25 var(--display)', maxWidth: '28ch', textWrap: 'balance' }}>“{quote}”</blockquote>
             <p style={{ marginTop: 18 }}><b>feeder</b> – a line that takes power from a substation busbar to consumers. <span className="muted">KZ: фидер. RU: фидер (отходящая линия)</span></p>
@@ -121,7 +134,8 @@ export const Home = () => {
 
       <section className="band ink">
         <Reveal className="wrap section split" style={{ alignItems: 'center' }}>
-          <div className="main stack">
+          <Engineer who="bolat" pose="thumbs" mood="smile" size={130} />
+          <div className="main stack" style={{ flexBasis: 420 }}>
             <h2>Not sure the course is your level?</h2>
             <p style={{ maxWidth: '60ch', fontSize: 18 }}>B1 does not mean perfect English. It means a colleague or a client understands you, even if you make some mistakes and sometimes check a word. Rate eight short statements and see if the course fits.</p>
           </div>

@@ -10,9 +10,9 @@ import { useStore } from '../store.jsx'
 const STATUS_TEXT = { done: 'Completed', now: 'In progress', todo: 'Not started' }
 
 // One feeder. It is drawn from top to bottom; `sideways` swaps x and y, so the
-// same drawing runs from left to right. `closing` plays the switch closing.
-export const Feeder = ({ closed, sideways = false, closing = false }) => (
-  <svg className={`feeder ${sideways ? 'sideways' : 'upright'}${closed ? ' closed' : ''}${closing ? ' closing' : ''}`}
+// same drawing runs from left to right.
+const Feeder = ({ closed, sideways = false }) => (
+  <svg className={`feeder ${sideways ? 'sideways' : 'upright'}${closed ? ' closed' : ''}`}
     viewBox={sideways ? '0 0 146 60' : '0 0 60 146'} aria-hidden="true">
     <g transform={sideways ? 'matrix(0 1 1 0 0 0)' : undefined}>
       <path className="live" d="M30 0V26" />
